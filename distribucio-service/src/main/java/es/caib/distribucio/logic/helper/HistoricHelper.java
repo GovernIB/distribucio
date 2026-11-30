@@ -447,7 +447,8 @@ public class HistoricHelper {
             
             // Si es la data d'avui llavors compta els errors i pendents, si no només les noves
             bustia.setNoves(registreRepository.countByPareIdAndCreatedDateBetween( bustia.getBustiaId(), startDate, endDate ));
-            if (new Interval(new DateTime(startDate), new DateTime(endDate)).contains(new DateTime(ZonedDateTime.now()))) {
+            Date now = new Date();
+            if (now.after(startDate) && now.before(endDate)) {
                 bustia.setErrors(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
                         RegistreProcesEstatEnum.BACK_ERROR
                 )));
