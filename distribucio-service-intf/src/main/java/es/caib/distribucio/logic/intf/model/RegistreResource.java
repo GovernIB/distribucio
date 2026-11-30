@@ -386,6 +386,7 @@ public class RegistreResource extends ContingutResource {
     @Transient private boolean bustiaActiva;
     @Transient private int maxReintents;
     @Transient private ArxiuDetallDto arxiuDetall;
+    @Transient private String arxiuError;
 
     @Transient private ResourceReference<ProcedimentResource, Long> procediment;
     @Transient private ResourceReference<ServeiResource, Long> servei;

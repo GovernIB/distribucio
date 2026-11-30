@@ -562,7 +562,9 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
                 ConfigHelper.setEntitatActualCodi(entity.getEntitat().getCodi());
                 ArxiuDetallDto arxiuDetall = registreService.getArxiuDetall(entity.getId());
                 resource.setArxiuDetall( arxiuDetall );
-            } catch (Exception ignore) {}
+            } catch (Exception e) {
+                resource.setArxiuError(e.getMessage());
+            }
         }
     }
 

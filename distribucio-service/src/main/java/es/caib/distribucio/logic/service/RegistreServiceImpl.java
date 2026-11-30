@@ -2562,6 +2562,10 @@ public class RegistreServiceImpl implements RegistreService {
 
 	@Transactional(readOnly = true)
 	@Override
+	public ArxiuDetallDto getArxiuDetallTransactional(Long registreAnotacioId) {
+        return getArxiuDetall(registreAnotacioId);
+    }
+    @Override
 	public ArxiuDetallDto getArxiuDetall(Long registreAnotacioId) {
 		logger.debug("Obtenint informació de l'arxiu per l'anotacio ("
 				+ "registreAnotacioId=" + registreAnotacioId + ")");
