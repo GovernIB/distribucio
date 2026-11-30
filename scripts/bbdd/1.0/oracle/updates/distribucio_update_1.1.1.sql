@@ -72,3 +72,9 @@ INSERT INTO DIS_CONFIG (KEY,VALUE,DESCRIPTION,GROUP_CODE,POSITION,JBOSS_PROPERTY
 INSERT INTO DIS_CONFIG (KEY,VALUE,DESCRIPTION,GROUP_CODE,POSITION,JBOSS_PROPERTY,TYPE_CODE) VALUES ('es.caib.distribucio.plugin.dades.usuari.pluginsib.userinformation.soffid.debug', NULL, 'Depurar Soffid', 'SOFFID', 4, 1, 'BOOL');
 INSERT INTO DIS_CONFIG (KEY,VALUE,DESCRIPTION,GROUP_CODE,POSITION,JBOSS_PROPERTY,TYPE_CODE) VALUES ('es.caib.distribucio.plugin.dades.usuari.pluginsib.userinformation.soffid.minimumcharacterstosearch', NULL, 'Número de caràcters mínims abans cercar. Per defecte 3', 'SOFFID', 5, 1, 'INT');
 INSERT INTO DIS_CONFIG (KEY,VALUE,DESCRIPTION,GROUP_CODE,POSITION,JBOSS_PROPERTY,TYPE_CODE) VALUES ('es.caib.distribucio.plugin.dades.usuari.pluginsib.userinformation.soffid.maxallowednumberofresultsinpartialsearches', NULL, 'Número màxim de resultats per cerques. Per defecte 100', 'SOFFID', 6, 1, 'INT');
+
+-- #923 Modificar les dades estadístiques per tenir dades d'anotacions per bústies i distingir per dimensió si són dades de bústies, UOs o estats
+-- Afegeix columnes per guardar el número d'anotacions noves, amb errors i pendents.
+ALTER TABLE DIS_HIS_BUSTIA ADD NOVES NUMBER(19) DEFAULT 0 NOT NULL;
+ALTER TABLE DIS_HIS_BUSTIA ADD ERRORS NUMBER(19) DEFAULT 0 NOT NULL;
+ALTER TABLE DIS_HIS_BUSTIA ADD PENDENTS NUMBER(19) DEFAULT 0 NOT NULL;

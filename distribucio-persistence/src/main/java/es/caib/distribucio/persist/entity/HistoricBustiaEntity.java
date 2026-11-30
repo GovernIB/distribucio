@@ -73,13 +73,15 @@ public class HistoricBustiaEntity extends DistribucioPersistable<Long> {
 	@Column(name = "usuaris_rol")
 	private Long usuarisRol= 0L;
 
-    @Column(name = "noves")
+	/** Noves anotacions */
+	@Column(name = "noves")
     private Long noves = 0L;
 
+    /** Número d'anotacions amb error. */
     @Column(name = "errors")
     private Long errors = 0L;
 
+    /** Número d'anotacions en estat pedent. */
     @Column(name = "pendents")
     private Long pendents = 0L;
-
 }

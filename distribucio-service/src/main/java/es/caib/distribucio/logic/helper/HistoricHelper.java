@@ -11,12 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import es.caib.distribucio.persist.repository.*;
+import org.joda.time.DateTime;
+import org.joda.time.Interval;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.threeten.bp.ZonedDateTime;
 
 import es.caib.distribucio.logic.intf.dto.PermisDto;
 import es.caib.distribucio.logic.intf.dto.PrincipalTipusEnumDto;
@@ -33,6 +35,12 @@ import es.caib.distribucio.persist.entity.HistoricAnotacioEntity;
 import es.caib.distribucio.persist.entity.HistoricBustiaEntity;
 import es.caib.distribucio.persist.entity.HistoricEstatEntity;
 import es.caib.distribucio.persist.entity.UnitatOrganitzativaEntity;
+import es.caib.distribucio.persist.repository.EntitatRepository;
+import es.caib.distribucio.persist.repository.HistoricAnotacioRepository;
+import es.caib.distribucio.persist.repository.HistoricBustiaRepository;
+import es.caib.distribucio.persist.repository.HistoricEstatRepository;
+import es.caib.distribucio.persist.repository.RegistreRepository;
+import es.caib.distribucio.persist.repository.UnitatOrganitzativaRepository;
 import es.caib.distribucio.plugin.usuari.DadesUsuari;
 
 /** 
@@ -436,17 +444,22 @@ public class HistoricHelper {
             cal.set(Calendar.SECOND, 59);
             cal.set(Calendar.MILLISECOND, 999);
             Date endDate = cal.getTime();
-
+            
+            // Si es la data d'avui llavors compta els errors i pendents, si no només les noves
             bustia.setNoves(registreRepository.countByPareIdAndCreatedDateBetween( bustia.getBustiaId(), startDate, endDate ));
-            bustia.setErrors(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
-                    RegistreProcesEstatEnum.BACK_ERROR
-            )));
-            bustia.setPendents(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
-                    RegistreProcesEstatEnum.ARXIU_PENDENT,
-                    RegistreProcesEstatEnum.REGLA_PENDENT,
-                    RegistreProcesEstatEnum.BUSTIA_PENDENT
-            )));
-
+            if (new Interval(new DateTime(startDate), new DateTime(endDate)).contains(new DateTime(ZonedDateTime.now()))) {
+                bustia.setErrors(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
+                        RegistreProcesEstatEnum.BACK_ERROR
+                )));
+                bustia.setPendents(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
+                        RegistreProcesEstatEnum.ARXIU_PENDENT,
+                        RegistreProcesEstatEnum.REGLA_PENDENT,
+                        RegistreProcesEstatEnum.BUSTIA_PENDENT
+                )));
+            } else {
+            	bustia.setErrors(0L);
+            	bustia.setPendents(0L);
+            }
 		    historicBustiaRepository.save(bustia);
 		}
 		

@@ -245,6 +245,18 @@
 			'USUARIS_ROL': {
 				'attrname' : 'usuaris_rol',
 				'text': "<spring:message code="historic.metriques.enum.USUARIS_ROL"/>"
+			},
+			'NOVES': {
+				'attrname' : 'noves',
+				'text': "<spring:message code="historic.metriques.enum.NOVES"/>"
+			},
+			'PENDENTS': {
+				'attrname' : 'pendents',
+				'text': "<spring:message code="historic.metriques.enum.PENDENTS"/>"
+			},
+			'ERRORS': {
+				'attrname' : 'errors',
+				'text': "<spring:message code="historic.metriques.enum.ERRORS"/>"
 			}
 			
 		}
@@ -726,7 +738,9 @@
 		var metriques = [
 			'USUARIS_BUSTIA',
 			'USUARIS_PERMIS',
-			'USUARIS_ROL'
+			'NOVES',
+			'PENDENTS',
+			'ERRORS'			
 		];
 		
 		var selectorContainer = '#div-canvas-bustia';

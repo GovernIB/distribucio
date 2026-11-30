@@ -592,7 +592,10 @@ CREATE TABLE DIS_HIS_BUSTIA
     NOM                      character varying(1024) NOT NULL,
     USUARIS                  integer	    NOT NULL,
     USUARIS_PERMIS           integer	    NOT NULL,
-    USUARIS_ROL              integer	    NOT NULL
+    USUARIS_ROL              integer	    NOT NULL,
+    NOVES                    integer	    NOT NULL,
+    ERRORS                   integer	    NOT NULL,
+    PENDENTS                 integer	    NOT NULL
 );
 
 CREATE TABLE DIS_BUSTIA_DEFAULT
