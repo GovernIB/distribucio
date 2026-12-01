@@ -78,6 +78,7 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
     private final DominiResourceRepository dominiResourceRepository;
     private final DominiService dominiService;
     private final ContingutLogResourceRepository contingutLogResourceRepository;
+    private final VistaMovimentResourceRepository vistaMovimentResourceRepository;
     private final AclEntryResourceService aclEntryResourceService;
     private final SiaResourceRepository siaResourceRepository;
 
@@ -110,6 +111,7 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
         register(RegistreResource.ACTION_ALLIBERAR_CODE, new AlliberarActionExecutor());
         register(RegistreResource.ACTION_ASSIGNAR_CODE, new AssignarActionExecutor());
         register(RegistreResource.ACTION_PROCESSAR_ANNEXOS_CODE, new ProcessarAnnexosActionExecutor());
+        register(RegistreResource.ACTION_ANOTACIO_NUM_CODE, new AnotacioNumActionExecutor());
     }
 
     @Override
@@ -295,7 +297,7 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
                 if ( isUser ) {
                     annexPredicates.add( cb.or(
                             cb.isNull(annex.get("sicresTipusDocument")),
-                            cb.notEqual(annex.get("sicresTipusDocument"), RegistreAnnexSicresTipusDocumentEnum.INTERN.getValor())
+                            cb.notEqual(annex.get("sicresTipusDocument"), RegistreAnnexSicresTipusDocumentEnum.INTERN)
                     ) );
                 }
 
@@ -335,6 +337,48 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
                         predicates.add( cb.greaterThan(subquery, 100L) );
                         break;
                 }
+            }
+            /// VISTA
+            if (mapaNamedQueries.containsKey("VISTA")) {
+                List<String> movimentsIds = List.of(mapaNamedQueries.get("VISTA").split(";"));
+
+                List<VistaMovimentResourceEntity> moviments = vistaMovimentResourceRepository.findAllById(movimentsIds);
+
+                Set<Serializable> ids = moviments.stream()
+                        .map(VistaMovimentResourceEntity::getIdRegistre)
+                        .collect(Collectors.toSet());
+
+                if (ids.isEmpty()) {
+                    return cb.disjunction();
+                }
+
+                int chunkSize = 900;
+                List<Predicate> orPredicates = new ArrayList<>();
+                for (int i = 0; i < ids.size(); i += chunkSize) {
+                    List<Serializable> chunk = new ArrayList<>(ids).subList(i, Math.min(i + chunkSize, ids.size()));
+                    orPredicates.add(root.get("id").in(chunk));
+                }
+
+                predicates.add(cb.or(orPredicates.toArray(new Predicate[0])));
+            }
+            /// NOT_IN_MASSIVE_ACTION
+            if (mapaNamedQueries.containsKey("NOT_IN_MASSIVE_ACTION")) {
+                Subquery<Long> subquery = query.subquery(Long.class);
+                Root<ExecucioMassivaContingutEntity> subRoot = subquery.from(ExecucioMassivaContingutEntity.class);
+
+                List<ExecucioMassivaContingutEstatDto> estatsPendents = Arrays.asList(
+                        ExecucioMassivaContingutEstatDto.PENDENT,
+                        ExecucioMassivaContingutEstatDto.PROCESSANT,
+                        ExecucioMassivaContingutEstatDto.PAUSADA
+                );
+
+                subquery.select(subRoot.get("id"));
+                subquery.where(
+                        cb.equal(subRoot.get("elementId"), root.get("id")),
+                        subRoot.get("estat").in(estatsPendents)
+                );
+
+                predicates.add( cb.not(cb.exists(subquery)) );
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -428,13 +472,6 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
         }
 
         if (resource.getPotModificar() == null) {
-//            resource.setPotModificar( aclResourceHelper.anyPermissionGranted(
-//                    ResourceType.BUSTIA,
-//                    resource.getPare().getId(),
-//                    List.of(PermissionEnum.WRITE),
-//                    authenticationHelper.getCurrentUserName(),
-//                    new ArrayList<>(List.of(authenticationHelper.getCurrentUserRoles()))
-//            ));
             this.afterConversion(List.of(entity), List.of(resource));
         }
 
@@ -479,11 +516,18 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
                 resource.setReintentsEsgotat(true);
             }
 
-            if (resource.getAgafatPer() != null) {
-                resource.setPotModificar(isAdmin ||
-                        Objects.equals(resource.getAgafatPer().getId(), authenticationHelper.getCurrentUserName()) );
-            } else {
-                resource.setPotModificar( isAdmin || ( resource.getPare() != null && permesesIds.contains(new BigDecimal(resource.getPare().getId()))) );
+            resource.setPotModificar(isAdmin);
+            if (isAdmin) {
+                continue;
+            }
+            
+            if ( resource.getPare() != null && permesesIds.contains(new BigDecimal(resource.getPare().getId())) ) {
+                if (resource.getAgafatPer() != null) {
+                    resource.setPotModificar(
+                            Objects.equals(resource.getAgafatPer().getId(), authenticationHelper.getCurrentUserName()) );
+                } else {
+                    resource.setPotModificar(true);
+                }
             }
         }
 
@@ -509,7 +553,9 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
                 ConfigHelper.setEntitatActualCodi(entity.getEntitat().getCodi());
                 ArxiuDetallDto arxiuDetall = registreService.getArxiuDetall(entity.getId());
                 resource.setArxiuDetall( arxiuDetall );
-            } catch (Exception ignore) {}
+            } catch (Exception e) {
+                resource.setArxiuError(e.getMessage());
+            }
         }
     }
 
@@ -530,13 +576,17 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
     protected class DetailInfoPerspectiveApplicator implements PerspectiveApplicator<RegistreResourceEntity, RegistreResource> {
         @Override
         public void applySingle(String code, RegistreResourceEntity entity, RegistreResource resource) {
+            boolean isUser = List.of(authenticationHelper.getCurrentUserRoles()).contains(BaseConfig.ROLE_USER);
             resource.setNumInteressats((int) entity.getInteressats().stream()
                     .filter(i -> i.getRepresentat() == null)
                     .count());
             resource.setNumAnnexos((int) entity.getAnnexos().stream()
-                    .filter(a ->
-                            entity.getJustificant() == null ||
-                            !Objects.equals(a.getId(), entity.getJustificant().getId()))
+                    .filter(annex ->
+                            // No es el justificante
+                            (entity.getJustificant() == null || !Objects.equals(annex.getId(), entity.getJustificant().getId()))
+                            // Y (no es usuario, o no es documento interno)
+                            && (!isUser || annex.getSicresTipusDocument() == null || !RegistreAnnexSicresTipusDocumentEnum.INTERN.equals(annex.getSicresTipusDocument()))
+                    )
                     .count());
             resource.setNumDada((int) dadaResourceRepository.countByRegistreId(entity.getId()));
             resource.setNumCopies((int) registreResourceRepository.countByNumero(entity.getNumero()));
@@ -1566,6 +1616,34 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
                 );
             }
             return null;
+        }
+
+        @Override
+        public void onChange(Serializable id, Serializable previous, String fieldName, Object fieldValue, Map<String, AnswerRequiredException.AnswerValue> answers, String[] previousFieldNames, Serializable target) {
+        }
+    }
+    protected class AnotacioNumActionExecutor implements ActionExecutor<RegistreResourceEntity, Serializable, String> {
+
+        @Override
+        public String exec(String code, RegistreResourceEntity entity, Serializable params) throws ActionExecutionException {
+
+            try {
+                long num = registreResourceRepository.count(
+                        toFindProcessedSpecification(
+                                null,
+                                "pendent:true",
+                                new String[]{"NOT_IN_MASSIVE_ACTION"}
+                        )
+                );
+                return "{\"num\" : " + num + "}";
+            } catch (Exception e) {
+                throw new ActionExecutionException(
+                        getResourceClass(),
+                        null,
+                        code,
+                        e.getMessage()
+                );
+            }
         }
 
         @Override

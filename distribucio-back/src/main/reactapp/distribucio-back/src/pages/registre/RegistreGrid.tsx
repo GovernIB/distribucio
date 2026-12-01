@@ -9,7 +9,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Box, Icon, Tooltip } from '@mui/material';
 import { useCommentsColumn } from '../../components/CommentsColumn.tsx';
 import { RegistreEstat } from '../../components/RegistreEstat.tsx';
-import { useRegistreActions, useRegistreMassiveActions } from './detail/RegistreActions.tsx';
+import {useRegistreActions, useRegistreMassiveActions} from './detail/RegistreActions.tsx';
 import {GridSortDirection, useGridApiRef} from '@mui/x-data-grid-pro';
 import { useRegistreDetail, useBasicDetail } from './detail/useRegistreDetail.tsx';
 import { useSearchParams } from 'react-router-dom';
@@ -17,6 +17,7 @@ import Load from '../../components/Load.tsx';
 import IconButton from '@mui/material/IconButton';
 import { useConfig } from '../../components/ConfigProvider.tsx';
 import useProcesEstatLegend from '../../components/ProcesEstatLegend.tsx';
+import {useNumAnotacio} from "../../components/NumAnotacio.tsx";
 
 const RegistreAvisos = ({ entity }: any) => {
     const { t } = useTranslation();
@@ -229,8 +230,11 @@ export const RegistreGrid = () => {
         commentsColumn,
     ];
 
+    const { refresh: refreshNumAnotacions } = useNumAnotacio()
+
     const refresh = () => {
         apiRef.current?.refresh();
+        refreshNumAnotacions()
     };
 
     const { handleOpen: handleDetail, dialog: dialogDetail } = useRegistreDetail({
@@ -299,9 +303,7 @@ export const RegistreGrid = () => {
                         // filterCount={(num) => num + (namedQueries.length || 0)}
                         // toolbarShowFilterCount
 
-                        onRowClick={(params: any, event: any) => {
-                            // el checkbox de selecció i el menú d'accions no han d'obrir el detall
-                            if (event?.target?.closest?.('.MuiCheckbox-root, [data-field="actions"], [data-field="__check__"]')) return;
+                        onRowClick={(params: any) => {
                             handleDetail(params?.row?.id, params?.row);
                         }}
                         rowAdditionalActions={additionalActions}

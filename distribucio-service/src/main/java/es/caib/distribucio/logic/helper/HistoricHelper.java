@@ -437,16 +437,22 @@ public class HistoricHelper {
             cal.set(Calendar.MILLISECOND, 999);
             Date endDate = cal.getTime();
 
+            // Si es la data d'avui llavors compta els errors i pendents, si no només les noves
             bustia.setNoves(registreRepository.countByPareIdAndCreatedDateBetween( bustia.getBustiaId(), startDate, endDate ));
-            bustia.setErrors(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
-                    RegistreProcesEstatEnum.BACK_ERROR
-            )));
-            bustia.setPendents(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
-                    RegistreProcesEstatEnum.ARXIU_PENDENT,
-                    RegistreProcesEstatEnum.REGLA_PENDENT,
-                    RegistreProcesEstatEnum.BUSTIA_PENDENT
-            )));
-
+            Date now = new Date();
+            if (now.after(startDate) && now.before(endDate)) {
+                bustia.setErrors(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
+                        RegistreProcesEstatEnum.BACK_ERROR
+                )));
+                bustia.setPendents(registreRepository.countByPareIdAndProcesEstatIsIn( bustia.getBustiaId(), List.of(
+                        RegistreProcesEstatEnum.ARXIU_PENDENT,
+                        RegistreProcesEstatEnum.REGLA_PENDENT,
+                        RegistreProcesEstatEnum.BUSTIA_PENDENT
+                )));
+            } else {
+            	bustia.setErrors(0L);
+            	bustia.setPendents(0L);
+            }
 		    historicBustiaRepository.save(bustia);
 		}
 		

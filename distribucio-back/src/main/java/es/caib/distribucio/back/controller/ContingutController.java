@@ -110,7 +110,7 @@ public class ContingutController extends BaseUserController {
 			model.addAttribute(
 					"registre", 
 					registre);
-			ArxiuDetallDto arxiuDetall = registreService.getArxiuDetall(registreId);
+			ArxiuDetallDto arxiuDetall = registreService.getArxiuDetallTransactional(registreId);
 			model.addAttribute(
 					"arxiuDetall",
 					arxiuDetall);

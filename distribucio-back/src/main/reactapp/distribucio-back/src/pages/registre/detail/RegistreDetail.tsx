@@ -114,14 +114,14 @@ const RegistreDetail = (props: any) => {
             {
                 value: 'arxiu',
                 label: t('component.RegistreDetail.tabs.arxiu'),
-                content: <ArxiuDetall entity={data.arxiuDetall} />,
+                content: <ArxiuDetall entity={data.arxiuDetall} error={data.arxiuError} />,
             },
             {
                 value: 'procesAuto',
                 label: t('component.RegistreDetail.tabs.procesAuto'),
                 icon: icons.advertencia,
                 content: <ProcessAuto entity={data} refresh={refresh} />,
-                error: true,
+                error: data.procesError != null,
                 hidden: !(
                     data.procesEstat == 'ARXIU_PENDENT' ||
                     data.procesEstat == 'REGLA_PENDENT' ||

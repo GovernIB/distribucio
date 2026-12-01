@@ -43,6 +43,7 @@ const translationEs = {
             tornarAProvar: 'Vuelve a intentarlo',
         },
         footer: {
+            sitemap: "Mapa del sitio web",
             accessibilitat: 'Accesibilidad',
         },
         menu: {
@@ -411,7 +412,7 @@ const translationEs = {
                 detallsAnotacio: 'Detalles de la anotación',
                 concsv: 'Enlace a ConCSV',
                 descarregarOriginal: 'Descarga original',
-                descarregarImprimible: 'Descarga imprimible',
+                descarregarImprimible: 'Copia auténtica imprimible',
                 previsualitzar: 'Previsualizar',
                 guardarDefinitiu: {
                     label: 'Custodia',
@@ -457,6 +458,7 @@ const translationEs = {
                     fitxer: 'Fichero',
                     firma: 'Firma',
                     firmes: 'Firmas',
+                    firmants: 'Firmantes',
                 },
                 firmes: {
                     mostrar: 'Muestra firmas',
@@ -496,6 +498,7 @@ const translationEs = {
                         fitxer: 'Fichero',
                         csvRegulacio: 'CSV regulación',
                         autofirma: 'Firmado por DISTRIBUCIÓN',
+                        autofirmaTitle: "DISTRIBUCIÓ ha añadido automáticamente esta firma al anexo de la anotación de registro para guardarlo como definitivo en el Archivo",
                         gesdocFirmaId: 'Gestión documental firma',
                     },
                 },
@@ -971,7 +974,8 @@ const translationEs = {
                 },
                 moureAnotacions: {
                     title: "Mover las anotaciones de registro del buzón '{{nom}}'",
-                    label: "Mueve anotaciones"
+                    label: "Mueve anotaciones",
+                    ok: "Las anotaciones se han movido correctamente",
                 },
                 perDefecte: {
                     label: "Marca como principal",
@@ -1025,7 +1029,9 @@ const translationEs = {
                     label: "Nueva aplicación de cliente",
                 },
                 prova: {
+                    title: "Prueba de comunicación",
                     label: "Prueba",
+                    helperText: "Notifica una lista de anotaciones vacía para probar la comunicación.",
                 }
             }
         },
@@ -1141,6 +1147,7 @@ const translationEs = {
                     titleMassive: "Enviar por correo electrónico {{num}} anotaciones",
                     ok: "L'anotació \"{{numero}}\" s'ha enviat correctament",
                     form: {
+                        vistaMoviments: "El envío por correo electrónico se realizará de los registros diferentes a partir de la selección de movimientos",
                         destinatari: "Introduïu els destinataris separats per coma o espai",
                     }
                 },
@@ -1459,6 +1466,10 @@ const translationEs = {
             manual: "Manual de usuario",
             manualAdmin: "Manual de administrador",
         },
+        Sitemap: {
+            title: "Mapa del sitio web",
+            subtitle: "Acceso directo a todas las secciones principales de la aplicación.",
+        }
     },
 };
 

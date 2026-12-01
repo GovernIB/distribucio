@@ -43,6 +43,7 @@ const translationCa = {
             tornarAProvar: 'Torna-ho a provar',
         },
         footer: {
+            sitemap: "Mapa del lloc web",
             accessibilitat: 'Accessibilitat',
         },
         menu: {
@@ -411,7 +412,7 @@ const translationCa = {
                 detallsAnotacio: "Detalls de l'anotació",
                 concsv: 'Enllaç al ConCSV',
                 descarregarOriginal: 'Descàrrega original',
-                descarregarImprimible: 'Descàrrega imprimible',
+                descarregarImprimible: 'Còpia autèntica imprimible',
                 previsualitzar: 'Previsualitzar',
                 guardarDefinitiu: {
                     label: 'Custòdia',
@@ -457,6 +458,7 @@ const translationCa = {
                     fitxer: 'Fitxer',
                     firma: 'Firma',
                     firmes: 'Firmes',
+                    firmants: 'Firmants',
                 },
                 firmes: {
                     mostrar: 'Mostra firmes',
@@ -496,6 +498,7 @@ const translationCa = {
                         fitxer: 'Fitxer',
                         csvRegulacio: 'CSV regulació',
                         autofirma: "Firmat per DISTRIBUCIÓ",
+                        autofirmaTitle: "DISTRIBUCIÓ ha afegit automaticament aquesta firma a l'annex de l'anotació de registre per desar-lo com a definitiu a l'arxiu",
                         gesdocFirmaId: 'Gestió documental firma',
                     },
                 },
@@ -971,7 +974,8 @@ const translationCa = {
                 },
                 moureAnotacions: {
                     title : "Moure les anotacions de registre de la bústia '{{nom}}'",
-                    label: 'Mou anotacions'
+                    label: 'Mou anotacions',
+                    ok: "Les anotacions s'han mogut correctament",
                 },
                 perDefecte: {
                     label: 'Marca com a principal',
@@ -1025,7 +1029,9 @@ const translationCa = {
                     label: "Nova aplicació de client",
                 },
                 prova: {
+                    title: "Prova de comunicació",
                     label: "Prova",
+                    helperText: "Notifica una llista d'anotacions buida per provar la comunicació.",
                 }
             }
         },
@@ -1141,6 +1147,7 @@ const translationCa = {
                     titleMassive: "Enviar via email {{num}} anotacions",
                     ok: "La anotación \"{{numero}}\" se ha enviado correctamente",
                     form: {
+                        vistaMoviments: "L'enviament via email es farà dels registres diferents a partir de la selecció de moviments",
                         destinatari: "Introduïu els destinataris separats per coma o per espai",
                     }
                 },
@@ -1459,6 +1466,10 @@ const translationCa = {
             manual: "Manual d'usuari",
             manualAdmin: "Manual d'administrador",
         },
+        Sitemap: {
+            title: "Mapa del lloc web",
+            subtitle: "Accés directe a totes les seccions principals de l’aplicació.",
+        }
     },
 };
 

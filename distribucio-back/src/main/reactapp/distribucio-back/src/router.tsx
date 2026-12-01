@@ -33,6 +33,7 @@ import {MetaDadaGrid} from "./pages/metadada/MetaDadaGrid.tsx";
 import {DominiGrid} from "./pages/domini/DominiGrid.tsx";
 import SiaGrid from "./pages/sia/SiaGrid.tsx";
 import Accesibilitat from './pages/Accesibilitat';
+import Sitemap from "./pages/Sitemap.tsx";
 
 export const router = createBrowserRouter(
     [
@@ -344,6 +345,11 @@ export const router = createBrowserRouter(
                             handle: { titol: 'page.domini.title' },
                         },
                     ],
+                },
+                {
+                    path: 'sitemap',
+                    element: <Sitemap />,
+                    handle: { titol: 'component.Sitemap.title' },
                 },
                 {
                     path: 'accessibilitat',

@@ -216,6 +216,8 @@ public interface RegistreService {
 	 */
 	@PreAuthorize("isAuthenticated()")
 	public ArxiuDetallDto getArxiuDetall(Long registreAnotacioId);
+	@PreAuthorize("isAuthenticated()")
+	public ArxiuDetallDto getArxiuDetallTransactional(Long registreAnotacioId);
 
 	@PreAuthorize("isAuthenticated()")
 	public RegistreAnnexDto getRegistreJustificant(Long entitatId, Long registreId, boolean isVistaMoviments)
