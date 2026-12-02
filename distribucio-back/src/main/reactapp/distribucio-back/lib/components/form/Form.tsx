@@ -457,7 +457,7 @@ export const Form: React.FC<FormProps> = (props) => {
         setIsLoading(false);
         setModified(false);
         setExternalModified(false);
-        setRevertData(joinedData);
+        setRevertData(data); // TODO: revisar al actualizar
         setApiFieldErrors(undefined);
         validateWithValidator(joinedData);
         setIsDataInitialized(isDataInitialized != null ? isDataInitialized : true);

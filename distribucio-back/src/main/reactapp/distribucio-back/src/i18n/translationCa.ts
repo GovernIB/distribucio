@@ -1076,6 +1076,7 @@ const translationCa = {
                     TANCAT: "Tancat",
                     INDEX_REMISSIO: "Índex per remissió tancat",
                 },
+                arxiuError: "Hi ha hagut un error de comunicació amb l'Arxiu",
             },
             detail: {
                 coneixement: 'Per coneixement',

@@ -99,13 +99,8 @@ export const useFormDialog: UseFormDialogFn = (
     const [submitReturnedContent, setSubmitReturnedContent] = React.useState<
         React.ReactNode | undefined
     >();
-    const [buttons, setButtons] = React.useState<DialogButton[]>(
-        dialogButtons ?? formDialogButtons
-    );
+    const [buttonsFromShowCall, setButtonsFromShowCall] = React.useState<DialogButton[]>();
     const [loading, setLoading] = React.useState<boolean>();
-    React.useEffect(() => {
-        setButtons(dialogButtons ?? formDialogButtons);
-    }, [dialogButtons]);
     const buttonCallback = (value: any) => {
         if (value) {
             const isCustomSubmit = customSubmit != null;
@@ -161,7 +156,7 @@ export const useFormDialog: UseFormDialogFn = (
         setFormContent(args?.formContent ?? defaultFormContent);
         setAdditionalData(args?.additionalData ?? null);
         setInitOnChangeRequest(args?.initOnChangeRequest ?? initOnChangeRequestProp);
-        setButtons(args?.dialogButtons ?? dialogButtons ?? formDialogButtons);
+        setButtonsFromShowCall(args?.dialogButtons);
         setDialogComponentProps(
             args?.dialogComponentProps != null
                 ? { ...defaultDialogComponentProps, ...args?.dialogComponentProps }
@@ -180,6 +175,8 @@ export const useFormDialog: UseFormDialogFn = (
             setRejectFn(() => reject);
         });
     };
+    const buttonsFromPropsOrDefault = dialogButtons ?? formDialogButtons;
+    const buttons = buttonsFromShowCall ?? buttonsFromPropsOrDefault;
     // Deshabilita els botons si s'està en estat loading
     const processedButtons = loading
         ? buttons.map((b) => ({

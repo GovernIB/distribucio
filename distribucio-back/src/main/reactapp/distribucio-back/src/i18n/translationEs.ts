@@ -1076,6 +1076,7 @@ const translationEs = {
                     TANCAT: "Cerrado",
                     INDEX_REMISSIO: "Índice por remisión cerrado",
                 },
+                arxiuError: "Ha habido un error de comunicación con Arxiu",
             },
             detail: {
                 coneixement: 'Para conocimiento',

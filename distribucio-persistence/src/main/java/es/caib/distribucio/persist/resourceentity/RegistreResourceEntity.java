@@ -116,7 +116,7 @@ public class RegistreResourceEntity extends ContingutResourceEntity<RegistreReso
     private Date backRetryEnviarData;
 
     @Column(name = "presencial")
-    private Boolean presencial;
+    private boolean presencial;
 
     @Column(name = "justificant_descarregat")
     private boolean justificantDescarregat;

@@ -4,8 +4,6 @@ import es.caib.distribucio.logic.base.helper.AuthenticationHelper;
 import es.caib.distribucio.logic.intf.base.model.DownloadableFile;
 import es.caib.distribucio.logic.intf.base.model.ReportFileType;
 import es.caib.distribucio.logic.intf.base.util.I18nUtil;
-import es.caib.distribucio.logic.intf.dto.RegistreAnnexDto;
-import es.caib.distribucio.logic.intf.dto.RegistreDto;
 import es.caib.distribucio.logic.intf.registre.RegistreAnnexSicresTipusDocumentEnum;
 import es.caib.distribucio.persist.repository.ExecucioMassivaRepository;
 import es.caib.distribucio.persist.resourceentity.RegistreAnnexResourceEntity;
@@ -71,7 +69,7 @@ public class RegistreResourceHelper {
         fila[2] = formatarData(r.getData());
         fila[3] = formatarData(r.getDataOrigen());
         fila[4] = r.getOficinaDescripcio();
-        fila[5] = Boolean.TRUE.equals(r.getPresencial()) ? "Sí" : "No";
+        fila[5] = r.isPresencial() ? "Sí" : "No";
         fila[6] = r.getDocumentacioFisicaDescripcio();
         fila[7] = String.valueOf(r.getAnnexos().stream()
                 .filter(p ->

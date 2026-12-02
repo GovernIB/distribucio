@@ -115,6 +115,7 @@ const RegistreDetail = (props: any) => {
                 value: 'arxiu',
                 label: t('component.RegistreDetail.tabs.arxiu'),
                 content: <ArxiuDetall entity={data.arxiuDetall} error={data.arxiuError} />,
+                hidden: data.expedientArxiuUuid == null,
             },
             {
                 value: 'procesAuto',

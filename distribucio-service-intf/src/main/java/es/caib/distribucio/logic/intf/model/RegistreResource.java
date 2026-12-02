@@ -353,7 +353,7 @@ public class RegistreResource extends ContingutResource {
     // Date when distribucio will retry to send anotacio to backoffice
     private Date backRetryEnviarData;
 
-    private Boolean presencial;
+    private boolean presencial;
 
     private boolean justificantDescarregat;
 
