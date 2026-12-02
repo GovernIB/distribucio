@@ -36,8 +36,8 @@
 	<form:form action="" class="form-horizontal" modelAttribute="reintentarProcessamentCommand">
         <div id="selectedIdsContainer"></div>
 		<div id="modal-botons" class="well">
+		    <button name="btnReintentarProcessamentSubmit" type="submit" class="btn btn-success"><span class="fa fa-cog"></span> <spring:message code="comu.boto.executa"/></button>
             <a href="<c:url value="/registreAdmin"/>" class="btn btn-default" data-modal-cancel="true"><spring:message code="comu.boto.tancar"/></a>
-			<button name="btnReintentarProcessamentSubmit" type="submit" class="btn btn-success"><span class="fa fa-cog"></span> <spring:message code="registre.detalls.accio.reintentar"/></button>
 		</div>
 	</form:form>
 </body>
