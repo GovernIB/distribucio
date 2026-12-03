@@ -1,9 +1,9 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import tsconfigPaths from 'vite-tsconfig-paths';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Vite prepon `base` a qualsevol src/href arrel-relatiu que trobi a l'index.html. Els
 // endpoints del backend que hi referenciem (sysenv, manifest) viuen
@@ -104,8 +104,16 @@ export default defineConfig(({ mode }) => {
             proxy: {
                 '/distribucioback/sysenv': { target: backendUrl, changeOrigin: true },
                 '/distribucioback/api': { target: backendUrl, changeOrigin: true },
+                // Documents que s'incrusten en un iframe (previsualització d'annexos).
+                '/distribucioback/contingut': { target: backendUrl, changeOrigin: true },
             },
         },
-        plugins: [react(), tsconfigPaths(), fixBackendEndpointsBase(), devManifest()],
+        resolve: {
+            alias: [
+                // Ha de coincidir amb "paths" de tsconfig.app.json
+                { find: 'reactlib', replacement: fileURLToPath(new URL('./lib/main', import.meta.url)) },
+            ],
+        },
+        plugins: [react(), fixBackendEndpointsBase(), devManifest()],
     };
 });

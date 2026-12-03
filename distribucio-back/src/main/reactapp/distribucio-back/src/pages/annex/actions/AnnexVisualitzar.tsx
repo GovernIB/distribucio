@@ -14,7 +14,12 @@ const AnnexVisualitzar = (props:any) => {
     const {t} = useTranslation();
     const { getUrl } = useToProgramaAntic();
 
-    const url = useMemo(() => getUrl(`/contingut/annex/${entity.id}/arxiu/content`), [entity])
+    const url = useMemo(() => {
+        const contentUrl = getUrl(`/contingut/annex/${entity.id}/arxiu/content`);
+        // Amb `npm run dev` el backend és a un altre port i no deixa incrustar el document
+        // (X-Frame-Options: SAMEORIGIN): es demana a través del proxy de Vite.
+        return import.meta.env.DEV ? new URL(contentUrl, window.location.href).pathname : contentUrl;
+    }, [entity])
     const responsables = useMemo(() => entity?.firmes?.flatMap((firma:any) => firma.detalls.map((d:any) => {
         const nom = d.responsableNom != null ? ` - ${d.responsableNom}` : ""
         if (d.responsableNif != null) {
@@ -47,7 +52,8 @@ const AnnexVisualitzar = (props:any) => {
                 </DetailCardContent>
             </DetailCard>
             <Grid size={12}>
-                <Iframe isPDF src={url}/>
+                {/* Visor de PDF propi del navegador */}
+                <Iframe src={url} title={entity.fitxerNom} style={{height: '600px'}}/>
             </Grid>
         </Grid>
     </Load>
