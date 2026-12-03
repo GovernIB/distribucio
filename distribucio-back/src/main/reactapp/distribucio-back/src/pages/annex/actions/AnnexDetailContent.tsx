@@ -208,8 +208,8 @@ const ValidacioFirma: React.FC<{ annex: any; onRefresh?: () => void }> = ({ anne
                         {validacioFirmaIcon.icon}
                     </Icon>
                 )}
-                {t(`page.annex.detall.validacioFirmaEstat.${annex?.validacioFirmaEstat ?? 'NO_VALIDAT'}`)}
-                {annex?.validacioFirmaError ? `: ${annex.validacioFirmaError}` : ''}
+                {t(`page.annex.detall.validacioFirmaEstat.${annex?.validacioFirmaEstat ?? 'NO_VALIDAT'}`) + ':'}
+                {annex?.validacioFirmaError ? <p>{annex.validacioFirmaError}</p> : ''}
                 {isAdmin && (
                     <Button
                         size="small"

@@ -341,7 +341,7 @@ pageContext.setAttribute(
                 		{{if arxiuEstat == 'ESBORRANY'}}
                     		<spring:message code="annex.estat.ESBORRANY"/>
                             {{if validacioFirmaEstat == 'FIRMA_INVALIDA' || validacioFirmaEstat == 'ERROR_VALIDANT' }}
-                                <span class="fa fa-exclamation-circle text-danger" title="{{:validacioFirmaError}}"></span>
+                                <span class="fa fa-exclamation-circle text-danger" title="{{attr:validacioFirmaError}}"></span>
                             {{/if}}
                 		{{else arxiuEstat == 'DEFINITIU'}}
                     		<spring:message code="annex.estat.DEFINITIU"/>	

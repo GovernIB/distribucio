@@ -248,7 +248,7 @@
 				<spring:message code="validacio.firma.enum.${annex.validacioFirmaEstat}"></spring:message>
 
                 <c:if test="${annex.validacioFirmaEstat == 'FIRMA_INVALIDA' || annex.validacioFirmaEstat == 'ERROR_VALIDANT'}">
-                    : ${annex.validacioFirmaError}
+                    : <p><c:out value="${annex.validacioFirmaError}"/><p>
                 </c:if>
 			</c:if>
 			
