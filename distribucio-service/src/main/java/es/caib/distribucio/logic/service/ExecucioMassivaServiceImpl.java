@@ -164,7 +164,14 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
                 filtre.getUsuariCodi(),
                 filtre.getTipus() == null,
                 filtre.getTipus(),
-                paginacio).getContent();
+                filtre.getEstat() == null,
+                filtre.getEstat(),
+                filtre.getDataCreacioInici() == null,
+                filtre.getDataCreacioInici(),
+                filtre.getDataCreacioFi() == null,
+                filtre.getDataCreacioFi(),
+                paginacio
+        ).getContent();
 		return recompteErrors(exmEntities);
 	}
 

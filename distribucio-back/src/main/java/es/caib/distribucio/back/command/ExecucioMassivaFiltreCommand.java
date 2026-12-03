@@ -8,6 +8,9 @@ import es.caib.distribucio.logic.intf.dto.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang.builder.ToStringBuilder;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.util.Date;
 
 /**
  * Command per al filtre del localitzador de continguts
@@ -21,6 +24,11 @@ public class ExecucioMassivaFiltreCommand {
 
 	private String usuariCodi;
     private ExecucioMassivaTipusDto tipus;
+    private ExecucioMassivaEstatDto estat;
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
+    private Date dataCreacioInici;
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
+    private Date dataCreacioFi;
 	
 	public static ExecucioMassivaFiltreCommand asCommand(ExecucioMassivaFiltreDto dto) {
 		ExecucioMassivaFiltreCommand command = ConversioTipusHelper.convertir(

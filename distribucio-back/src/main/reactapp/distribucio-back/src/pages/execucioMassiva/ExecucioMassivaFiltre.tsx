@@ -9,8 +9,11 @@ const ExecucioMassivaFilterForm: React.FC = () => {
     const {data} = useFormContext()
     return (
         <>
-            <GridFormField size={{ xs: 12, sm: 6, md: 5.85 }} name="usuari" disabled={data.isUser} />
-            <GridFormField size={{ xs: 12, sm: 6, md: 5.65 }} name="tipus" />
+            <GridFormField size={{ xs: 12, sm: 6, md: 3 }} name="usuari" disabled={data.isUser} />
+            <GridFormField size={{ xs: 12, sm: 6, md: 2 }} name="tipus" />
+            <GridFormField size={{ xs: 12, sm: 6, md: 2 }} name="estat" />
+            <GridFormField size={{ xs: 12, sm: 6, md: 2.25 }} name="dataCreacioInici" />
+            <GridFormField size={{ xs: 12, sm: 6, md: 2.25 }} name="dataCreacioFi" />
         </>
     );
 };
@@ -19,6 +22,8 @@ const springFilterBuilder = (data: any) => {
     return builder.and(
         builder.like('usuari.id', data?.usuari),
         builder.eq('tipus', `'${data?.tipus}'`),
+        builder.eq('estat', `'${data?.estat}'`),
+        builder.betweenDates('dataCreacio', data?.dataCreacioInici, data?.dataCreacioFi)
     );
 };
 

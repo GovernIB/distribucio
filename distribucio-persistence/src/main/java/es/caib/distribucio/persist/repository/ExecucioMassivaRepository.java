@@ -3,6 +3,7 @@ package es.caib.distribucio.persist.repository;
 import java.util.Date;
 import java.util.List;
 
+import es.caib.distribucio.logic.intf.dto.ExecucioMassivaEstatDto;
 import es.caib.distribucio.logic.intf.dto.ExecucioMassivaTipusDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,7 +13,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Component;
 
 import es.caib.distribucio.persist.entity.ExecucioMassivaEntity;
-import es.caib.distribucio.persist.entity.UsuariEntity;
 
 @Component
 public interface ExecucioMassivaRepository extends JpaRepository<ExecucioMassivaEntity, Long> {
@@ -22,6 +22,9 @@ public interface ExecucioMassivaRepository extends JpaRepository<ExecucioMassiva
         "where 	e.entitat.id = :entitatId " +
         "	and (:isNullUsuari = true or e.usuari.codi = :usuariCodi) " +
         "	and (:isNullTipus  = true or e.tipus = :tipus) " +
+        "   and (:isNullEstat = true or e.estat = :estat) " +
+        "   and (:isNullDataInici = true or e.dataCreacio >= :dataCreacioInici) " +
+        "   and (:isNullDataFi = true or e.dataCreacio <= :dataCreacioFi) " +
         "	order by e.createdDate desc")
     Page<ExecucioMassivaEntity> findExecucionsFiltrades(
         @Param("entitatId") Long entitatId,
@@ -29,6 +32,12 @@ public interface ExecucioMassivaRepository extends JpaRepository<ExecucioMassiva
         @Param("usuariCodi") String usuariCodi,
         @Param("isNullTipus") boolean isNullTipus,
         @Param("tipus") ExecucioMassivaTipusDto tipus,
+        @Param("isNullEstat") boolean isNullEstat,
+        @Param("estat") ExecucioMassivaEstatDto estat,
+        @Param("isNullDataInici") boolean isNullDataInici,
+        @Param("dataCreacioInici") Date dataCreacioInici,
+        @Param("isNullDataFi") boolean isNullDataFi,
+        @Param("dataCreacioFi") Date dataCreacioFi,
         Pageable pageable);
 
 		@Query("select e " +

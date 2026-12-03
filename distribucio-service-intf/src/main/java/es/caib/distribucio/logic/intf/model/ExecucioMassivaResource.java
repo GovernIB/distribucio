@@ -83,6 +83,9 @@ public class ExecucioMassivaResource extends BaseAuditableResource<Long> {
 //        private ResourceReference<UsuariResource, String> usuari;
         private String usuari;
         private ExecucioMassivaTipusDto tipus;
+        private ExecucioMassivaEstatDto estat;
+        private Date dataCreacioInici;
+        private Date dataCreacioFi;
     }
 
     @Getter

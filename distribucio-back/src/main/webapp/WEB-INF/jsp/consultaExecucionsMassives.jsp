@@ -282,7 +282,7 @@ pageContext.setAttribute(
     <form:form action="" method="post" cssClass="well" modelAttribute="execucioMassivaFiltreCommand">
         <button id="filtrar" type="submit" name="accio" value="filtrar" class="btn btn-primary" style="display:none"></button>
         <div class="row">
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <c:url value="/userajax/remitent/item" var="urlConsultaInicial"/>
                 <c:url value="/userajax/remitent" var="urlConsultaLlistat"/>
                 <dis:inputSuggest
@@ -295,16 +295,23 @@ pageContext.setAttribute(
                         disabled="${!isRolActualAdministrador}"
                         inline="true"/>
             </div>
-
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <dis:inputSelect name="tipus" netejar="false" optionEnum="ExecucioMassivaTipusDto" placeholderKey="accio.massiva.header.nom" emptyOption="true" inline="true"/>
             </div>
-            <div class="col-md-4"></div>
-            <div class="col-md-2 d-flex">
-                <button id="netejarFiltre" type="submit" name="accio" value="netejar" class="btn btn-default"><spring:message code="comu.boto.netejar"/></button>
-                <button id="filtrar" type="submit" name="accio" value="filtrar" class="ml-2 btn btn-primary"><span class="fa fa-filter"></span> <spring:message code="comu.boto.filtrar"/></button>
+            <div class="col-md-2">
+                <dis:inputSelect name="estat" netejar="false" optionEnum="ExecucioMassivaEstatDto" placeholderKey="accio.massiva.header.estat" emptyOption="true" inline="true"/>
             </div>
-        </div>
+            <div class="col-md-2">
+				<dis:inputDate name="dataCreacioInici" placeholderKey="accio.massiva.header.dataCreacioInici" inline="true"/>
+            </div>
+            <div class="col-md-2">
+				<dis:inputDate name="dataCreacioFi" placeholderKey="accio.massiva.header.dataCreacioFi" inline="true"/>
+            </div>
+			<div class="col-md-2 d-flex">
+				<button id="netejarFiltre" type="submit" name="accio" value="netejar" class="btn btn-default"><spring:message code="comu.boto.netejar"/></button>
+				<button id="filtrar" type="submit" name="accio" value="filtrar" class="ml-2 btn btn-primary"><span class="fa fa-filter"></span> <spring:message code="comu.boto.filtrar"/></button>
+			</div>
+		</div>
     </form:form>
 </div>
 

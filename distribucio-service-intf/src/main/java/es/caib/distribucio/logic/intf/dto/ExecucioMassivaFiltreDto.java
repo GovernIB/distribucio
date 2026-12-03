@@ -8,6 +8,7 @@ import lombok.Setter;
 import org.apache.commons.lang.builder.ToStringBuilder;
 
 import java.io.Serializable;
+import java.util.Date;
 
 /**
  * Informació del filtre de continguts.
@@ -20,6 +21,9 @@ public class ExecucioMassivaFiltreDto implements Serializable {
 
 	private String usuariCodi;
     private ExecucioMassivaTipusDto tipus;
+    private ExecucioMassivaEstatDto estat;
+    private Date dataCreacioInici;
+    private Date dataCreacioFi;
 
 	@Override
 	public String toString() {
