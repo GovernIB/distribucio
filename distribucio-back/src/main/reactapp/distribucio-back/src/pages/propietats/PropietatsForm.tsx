@@ -6,6 +6,7 @@ import {Box, Grid, Icon, IconButton, ListItemButton} from "@mui/material";
 import {FormField, MuiForm, useFormContext} from "reactlib";
 import ListItem from "@mui/material/ListItem";
 import { icons } from '../../util/icons';
+import { CampNoEditable } from './CampNoEditable';
 
 // Etiqueta traduida d'un dels valors valids d'un tipus de propietat (IPA_CONFIG_TYPE). El valor
 // que es desa a la base de dades no canvia: si no hi ha traduccio definida es mostra tal qual.
@@ -78,7 +79,7 @@ const PropsListItem: React.FC<any> = ({ highlight }:any) => {
     const { t } = useTranslation();
     const { data: item, apiRef } = useFormContext()
 
-    const disabled = item.jbossProperty;
+    const readOnly = item.jbossProperty;
     const password = item.type.id === "CREDENTIALS" ? true : undefined;
     const decimalScale = item.type.id === 'INT' ? 0 : undefined;
 
@@ -94,6 +95,23 @@ const PropsListItem: React.FC<any> = ({ highlight }:any) => {
         apiRef.current?.save()
     };
     const {handleOpen, dialog} = usePropietatsDialog();
+    const camp = (
+        <FormField
+            field={field}
+            name={'value'}
+            value={(item.type.id == 'BOOL') ?field.value == "true" :field.value}
+            inline
+            decimalScale={decimalScale}
+            readOnly={readOnly}
+            componentProps={{
+                ...(ambEtiqueta && { id: inputId }),
+                type: password ?'password' :field.type,
+                placeholder: item.alternativeValue || item.key,
+                helperText: <TextHighlight text={item.key} component="span" match={highlight} ignoreCase />
+            }}
+        />
+    );
+
     return (
         <Grid container spacing={2} sx={{ width: '100%' }}>
             <Grid size={4.5}>
@@ -106,24 +124,11 @@ const PropsListItem: React.FC<any> = ({ highlight }:any) => {
                 )}
             </Grid>
             <Grid size={6}>
-                <FormField
-                    field={field}
-                    name={'value'}
-                    value={(item.type.id == 'BOOL') ?field.value == "true" :field.value}
-                    inline
-                    decimalScale={decimalScale}
-                    disabled={disabled}
-                    componentProps={{
-                        ...(ambEtiqueta && { id: inputId }),
-                        type: password ?'password' :field.type,
-                        placeholder: item.alternativeValue || item.key,
-                        helperText: <TextHighlight text={item.key} component="span" match={highlight} ignoreCase />
-                    }}
-                />
+                {readOnly ? <CampNoEditable motiu={t('page.propietats.noEditable')}>{camp}</CampNoEditable> : camp}
             </Grid>
             <Grid size={1.5}>
                 <Box sx={{ display: 'flex', justifyContent: 'end' }}>
-                     {(!disabled) && (<>
+                     {(!readOnly) && (<>
                         <IconButton
                             title={t('common.save')}
                             size="small"

@@ -91,6 +91,9 @@ const translationCa = {
         },
     },
     page: {
+        propietats: {
+            noEditable: 'No editable: el valor es defineix als fitxers de propietats del servidor',
+        },
         forbidden: {
             message: 'No teniu accés a aquesta pàgina amb el rol actual',
         },

@@ -91,6 +91,9 @@ const translationEs = {
         },
     },
     page: {
+        propietats: {
+            noEditable: 'No editable: el valor se define en los ficheros de propiedades del servidor',
+        },
         forbidden: {
             message: 'No tiene acceso a esta página con el rol actual',
         },
