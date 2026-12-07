@@ -29,4 +29,6 @@ public class PropertyConfig {
 	 * s'entra a l'aplicació quan l'usuari no n'ha triat cap al seu perfil.
 	 */
 	public static final String INTERFACE_DEFECTE = PROPERTY_PREFIX + "interface.defecte";
+
+    public static final String LOG_PATH = PROPERTY_PREFIX + "plugin.comanda.logs.path";
 }
