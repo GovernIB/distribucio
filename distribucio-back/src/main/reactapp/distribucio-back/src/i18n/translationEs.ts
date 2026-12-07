@@ -1060,7 +1060,11 @@ const translationEs = {
                     notFound: "Documento no disponible",
                     ok: "Documento descargado correctamente",
                 }
-            }
+            },
+            grid: {
+                elements: "Elementos",
+                progres: "Progreso",
+            },
         },
         registre: {
             title: "Anotaciones de registro",

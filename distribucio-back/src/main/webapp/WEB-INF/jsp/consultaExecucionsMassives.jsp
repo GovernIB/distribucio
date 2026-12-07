@@ -47,6 +47,8 @@ pageContext.setAttribute(
 	.in-line-badge{
 		margin-left: 0px;
 		margin-right: 5px;
+		min-width: 35px;
+		text-align: center;
 	}
 	.progress {
 		margin-bottom: 10px;
@@ -319,11 +321,12 @@ pageContext.setAttribute(
     <div class="panel-heading" role="tab">
     	<div class="row">
 			<div class="col-md-2"><strong><spring:message code="accio.massiva.header.nom"/></strong></div>
+			<div class="col-md-1"><strong><spring:message code="accio.massiva.header.estat"/></strong></div>
 			<div class="col-md-2"><strong><spring:message code="accio.massiva.header.execucio"/></strong></div>
 			<div class="col-md-1"><strong><spring:message code="accio.massiva.header.error"/></strong></div>
 			<div class="col-md-2"><strong><spring:message code="accio.massiva.header.dataInici"/></strong></div>
 			<div class="col-md-2"><strong><spring:message code="accio.massiva.header.dataFi"/></strong></div>
-			<div class="col-md-2"><strong><spring:message code="accio.massiva.header.usuari"/></strong></div>
+			<div class="col-md-1"><strong><spring:message code="accio.massiva.header.usuari"/></strong></div>
 			<div class="col-md-1"><strong><spring:message code="accio.massiva.header.accions"/></strong></div>
 		</div>
 	</div>
@@ -350,6 +353,9 @@ pageContext.setAttribute(
 	        	<div class="col-xs-2">
 		          	<spring:message code="execucio.massiva.tipus.${exm.tipus}"/>
 	          	</div>
+				<div class="col-xs-1">
+		          	<spring:message code="execucio.massiva.estat.${exm.estat}"/>
+	          	</div>
 	          	<div class="col-xs-2 one-line" id="barra_${exm.id}">
 		          	<div><span class="mass-badge badge in-line-badge">${fn:length(exm.contingutIds)}</span></div> 
 		          	<div class="massiu-dades" id="pbar_${exm.id}">
@@ -369,7 +375,7 @@ pageContext.setAttribute(
 	          	<div class="col-xs-2" id="dataFi_${exm.id}">
 		          	<fmt:formatDate value="${exm.dataFi}" pattern="dd/MM/yyyy HH:mm:ss"/>
 	          	</div>
-	          	<div class="col-xs-2">
+	          	<div class="col-xs-1">
 		          	${exm.usuari.nom}
 	          	</div>
 	          	<c:if test="${isRolActualAdministrador && (exm.estat == 'PENDENT' || exm.estat == 'PROCESSANT' || exm.estat == 'PAUSADA')}">

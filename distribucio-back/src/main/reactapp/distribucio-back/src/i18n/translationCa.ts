@@ -1060,7 +1060,11 @@ const translationCa = {
                     notFound: "Document no disponible",
                     ok: "Document descarregat correctament",
                 }
-            }
+            },
+            grid: {
+                elements: "Elements",
+                progres: "Progrés",
+            },
         },
         registre: {
             title: "Anotacions de registre",
