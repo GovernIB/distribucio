@@ -4,10 +4,13 @@
 package es.caib.distribucio.persist.entity;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 import javax.persistence.*;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.lang.builder.ToStringBuilder;
 
@@ -74,6 +77,11 @@ public class UsuariEntity implements Serializable {
     @Column(name = "interficie_usuari", length = 5)
     private InterficieUsuariEnumDto interficieUsuari;
 
+    @Column(name = "darrer_periode")
+    private LocalDateTime darrerPeriode;
+    @Column(name = "darrera_activitat")
+    private LocalDateTime darreraActivitat;
+
 	@Version
 	private long version = 0;
 	
@@ -110,9 +118,9 @@ public class UsuariEntity implements Serializable {
 	
 	public void updateRolActual(String rolActual) {
 		this.rolActual = rolActual;
-	}	
+	}
 
-	/**
+    /**
 	 * Obté el Builder per a crear objectes de tipus Usuari.
 	 * 
 	 * @param codi

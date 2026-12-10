@@ -1,7 +1,9 @@
 package es.caib.distribucio.logic.helper;
 
+import java.util.Objects;
 import java.util.function.IntSupplier;
 
+import es.caib.distribucio.logic.intf.util.Utils;
 import es.caib.distribucio.persist.repository.*;
 import es.caib.distribucio.persist.resourcerepository.ExcepcioLogResourceRepository;
 import es.caib.distribucio.persist.resourcerepository.SiaResourceRepository;
@@ -9,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.acls.model.AclCache;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,8 +102,10 @@ public class UsuariCodiHelper {
     private LimitCanviEstatRepository limitCanviEstatRepository;
     @Autowired
     private ExcepcioLogResourceRepository excepcioLogResourceRepository;
+    @Autowired
+    private MessageHelper messageHelper;
 
-	/** Indica si existeix un usuari amb el codi indicat. */
+    /** Indica si existeix un usuari amb el codi indicat. */
 	@Transactional(readOnly = true)
 	public boolean existeixUsuari(String codi) {
 		return usuariRepository.findByCodi(codi) != null;
@@ -113,19 +118,32 @@ public class UsuariCodiHelper {
 	 * @return el nombre de registres modificats.
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW, timeout = 1200)
-	public Long updateUsuariCodi(String codiAntic, String codiNou) {
-		logger.trace("Actualitzant dades de l'usuari (codiAntic={}, codiNou={})", codiAntic, codiNou);
+	public Long updateUsuariCodi(String codiAnticEntrada, String codiNouEntrada) {
+        long registresModificats = 0L;
+
+        String codiAntic = Utils.normalitzarCodiUsuari(codiAnticEntrada);
+        String codiNou = Utils.normalitzarCodiUsuari(codiNouEntrada);
+
+        logger.trace("Actualitzant dades de l'usuari (codiAntic={}, codiNou={})", codiAntic, codiNou);
+
+        if (codiAntic == null || codiNou == null) {
+            throw new RuntimeException(messageHelper.getMessage("usuari.codi.format.error"));
+        }
+        String codiUsuariActual = Utils.normalitzarCodiUsuari(SecurityContextHolder.getContext().getAuthentication().getName());
+        if (Objects.equals(codiAntic, codiUsuariActual)) {
+            throw new RuntimeException(messageHelper.getMessage("usuari.antic.es.actual"));
+        }
+        if (Objects.equals(codiAntic, codiNou)) {
+            logger.info("Canvi de codi d'usuari sense efecte: el codi antic i el nou són el mateix (" + codiAntic + ")");
+            return registresModificats;
+        }
+
 		UsuariEntity usuariAntic = usuariRepository.findByCodi(codiAntic);
 		if (usuariAntic == null) {
 			throw new NotFoundException(codiAntic, UsuariEntity.class);
 		}
 
-		UsuariEntity usuariNou = usuariRepository.findByCodi(codiNou);
-		if (usuariNou == null) {
-			cloneUsuari(codiNou, usuariAntic);
-		}
-
-		long registresModificats = 0L;
+        createOrUpdateUsuari(codiNou, usuariAntic);
 
 		// Actualitzam la informació de auditoria de les taules (createdby i lastmodifiedby):
 		registresModificats += updateUsuariAuditoria(codiAntic, codiNou);
@@ -147,16 +165,34 @@ public class UsuariCodiHelper {
 		return registresModificats;
 	}
 
-	private UsuariEntity cloneUsuari(
+	private UsuariEntity createOrUpdateUsuari(
 			String codiNou,
 			UsuariEntity usuariAntic) {
-		UsuariEntity usuariNou = UsuariEntity.getBuilder(
-				codiNou,
-				usuariAntic.getNom(),
-				usuariAntic.getNif(),
-				usuariAntic.getEmail(),
-				usuariAntic.getEmailAlternatiu(),
-				usuariAntic.getIdioma()).build();
+        UsuariEntity usuariNou = usuariRepository.findByCodi(codiNou);
+        if (usuariNou == null) {
+            usuariNou = UsuariEntity.getBuilder(
+                    codiNou,
+                    usuariAntic.getNom(),
+                    usuariAntic.getNif(),
+                    usuariAntic.getEmail(),
+                    usuariAntic.getEmailAlternatiu(),
+                    usuariAntic.getIdioma()).build();
+            usuariNou.setInicialitzat(usuariAntic.isInicialitzat());
+            usuariNou.setDarreraActivitat(usuariAntic.getDarreraActivitat());
+            usuariNou.setDarrerPeriode(usuariAntic.getDarrerPeriode());
+            usuariNou.setRolActual(usuariAntic.getRolActual());
+        }
+        usuariNou.update(
+                usuariAntic.isRebreEmailsBustia(),
+                usuariAntic.isRebreEmailsAgrupats(),
+                usuariAntic.getIdioma(),
+                usuariAntic.getEntitatPerDefecte(),
+                usuariAntic.getNumElementsPagina(),
+                usuariAntic.isEmailErrorAnotacio(),
+                usuariAntic.getInterficieUsuari()
+        );
+        usuariNou.setTemaAplicacio(usuariAntic.getTemaAplicacio());
+        usuariNou.setEstilMenu(usuariAntic.getEstilMenu());
 
 		return usuariRepository.saveAndFlush(usuariNou);
 	}
@@ -233,6 +269,7 @@ public class UsuariCodiHelper {
         registresModificats += timed("Llista regles", () -> reglaRepository.updateUsuariCodi(codiAntic, codiNou));
         registresModificats += timed("Limits canvi estat duplicats", () -> limitCanviEstatRepository.deleteDuplicatsUsuariCodi(codiAntic, codiNou));
         registresModificats += timed("Limits canvi estat", () -> limitCanviEstatRepository.updateUsuariCodi(codiAntic, codiNou));
+        registresModificats += timed("Execucions massives", () -> execucioMassivaRepository.updateUsuariCodi(codiAntic, codiNou));
 		return registresModificats;
 	}
 

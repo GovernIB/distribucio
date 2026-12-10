@@ -30,6 +30,11 @@ public class Utils {
 	public static String trim(String value) { 
 		return StringUtils.trimToNull(value);
 	}
+
+    public static String normalitzarCodiUsuari(String codi) {
+        String codiNet = trim(codi);
+        return codiNet != null ? codiNet.toLowerCase() : null;
+    }
 	
 	public static String surroundWithParenthesis(String value) {
 		String newValue = "";
