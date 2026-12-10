@@ -2,6 +2,9 @@ package es.caib.distribucio.logic.helper;
 
 import java.util.function.IntSupplier;
 
+import es.caib.distribucio.persist.repository.*;
+import es.caib.distribucio.persist.resourcerepository.ExcepcioLogResourceRepository;
+import es.caib.distribucio.persist.resourcerepository.SiaResourceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,33 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.caib.distribucio.logic.intf.exception.NotFoundException;
 import es.caib.distribucio.persist.entity.UsuariEntity;
-import es.caib.distribucio.persist.repository.AclSidRepository;
-import es.caib.distribucio.persist.repository.AlertaRepository;
-import es.caib.distribucio.persist.repository.AvisRepository;
-import es.caib.distribucio.persist.repository.BackofficeRepository;
-import es.caib.distribucio.persist.repository.BustiaDefaultRepository;
-import es.caib.distribucio.persist.repository.ConfigRepository;
-import es.caib.distribucio.persist.repository.ContingutComentariRepository;
-import es.caib.distribucio.persist.repository.ContingutLogParamRepository;
-import es.caib.distribucio.persist.repository.ContingutLogRepository;
-import es.caib.distribucio.persist.repository.ContingutMovimentEmailRepository;
-import es.caib.distribucio.persist.repository.ContingutMovimentRepository;
-import es.caib.distribucio.persist.repository.ContingutRepository;
-import es.caib.distribucio.persist.repository.DadaRepository;
-import es.caib.distribucio.persist.repository.DominiRepository;
-import es.caib.distribucio.persist.repository.EntitatRepository;
-import es.caib.distribucio.persist.repository.MetaDadaRepository;
-import es.caib.distribucio.persist.repository.MonitorIntegracioRepository;
-import es.caib.distribucio.persist.repository.ProcedimentRepository;
-import es.caib.distribucio.persist.repository.RegistreAnnexFirmaRepository;
-import es.caib.distribucio.persist.repository.RegistreAnnexRepository;
-import es.caib.distribucio.persist.repository.RegistreFirmaDetallRepository;
-import es.caib.distribucio.persist.repository.RegistreInteressatRepository;
-import es.caib.distribucio.persist.repository.RegistreRepository;
-import es.caib.distribucio.persist.repository.ReglaRepository;
-import es.caib.distribucio.persist.repository.ServeiRepository;
-import es.caib.distribucio.persist.repository.UsuariBustiaFavoritRepository;
-import es.caib.distribucio.persist.repository.UsuariRepository;
 
 /**
  * Helper per canviar el codi d'un usuari: re-apunta al codi nou totes les referències a l'antic
@@ -111,6 +87,18 @@ public class UsuariCodiHelper {
 	private ServeiRepository serveiRepository;
 	@Autowired
 	private UsuariBustiaFavoritRepository usuariBustiaFavoritRepository;
+    @Autowired
+    private ExecucioMassivaRepository execucioMassivaRepository;
+    @Autowired
+    private ExecucioMassivaContingutRepository execucioMassivaContingutRepository;
+    @Autowired
+    private UnitatOrganitzativaRepository unitatOrganitzativaRepository;
+    @Autowired
+    private SiaResourceRepository siaResourceRepository;
+    @Autowired
+    private LimitCanviEstatRepository limitCanviEstatRepository;
+    @Autowired
+    private ExcepcioLogResourceRepository excepcioLogResourceRepository;
 
 	/** Indica si existeix un usuari amb el codi indicat. */
 	@Transactional(readOnly = true)
@@ -199,6 +187,11 @@ public class UsuariCodiHelper {
 		registresModificats += timed("Interessats anotacions", () -> registreInteressatRepository.updateUsuariAuditoria(codiAntic, codiNou));
 		registresModificats += timed("Llista regles", () -> reglaRepository.updateUsuariAuditoria(codiAntic, codiNou));
 		registresModificats += timed("Llista serveis", () -> serveiRepository.updateUsuariAuditoria(codiAntic, codiNou));
+		registresModificats += timed("Execucions massives", () -> execucioMassivaRepository.updateUsuariAuditoria(codiAntic, codiNou));
+		registresModificats += timed("Continguts execucions massives", () -> execucioMassivaContingutRepository.updateUsuariAuditoria(codiAntic, codiNou));
+		registresModificats += timed("Unitats organitzatives", () -> unitatOrganitzativaRepository.updateUsuariAuditoria(codiAntic, codiNou));
+		registresModificats += timed("Llista procediments/serveis", () -> siaResourceRepository.updateUsuariAuditoria(codiAntic, codiNou));
+		registresModificats += timed("Llista excepcions log", () -> excepcioLogResourceRepository.updateUsuariAuditoria(codiAntic, codiNou));
 		return registresModificats;
 	}
 
@@ -237,6 +230,9 @@ public class UsuariCodiHelper {
 		registresModificats += timed("Historic moviments", () -> contingutMovimentRepository.updateUsuariCodi(codiAntic, codiNou));
 		registresModificats += timed("Monitor integracions", () -> monitorIntegracioRepository.updateUsuariCodi(codiAntic, codiNou));
 		registresModificats += timed("Llista anotacions de registre", () -> registreRepository.updateUsuariCodi(codiAntic, codiNou));
+        registresModificats += timed("Llista regles", () -> reglaRepository.updateUsuariCodi(codiAntic, codiNou));
+        registresModificats += timed("Limits canvi estat duplicats", () -> limitCanviEstatRepository.deleteDuplicatsUsuariCodi(codiAntic, codiNou));
+        registresModificats += timed("Limits canvi estat", () -> limitCanviEstatRepository.updateUsuariCodi(codiAntic, codiNou));
 		return registresModificats;
 	}
 

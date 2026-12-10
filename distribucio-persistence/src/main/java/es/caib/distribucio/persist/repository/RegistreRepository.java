@@ -536,8 +536,9 @@ public interface RegistreRepository extends JpaRepository<RegistreEntity, Long> 
 
 	@Modifying
 	@Query(value = "update dis_registre " +
-			"set createdby_codi = :codiNou, lastmodifiedby_codi = :codiNou " +
-			"where createdby_codi = :codiAntic or lastmodifiedby_codi = :codiAntic",
+            "SET CREATEDBY_CODI = CASE WHEN CREATEDBY_CODI = :codiAntic THEN :codiNou ELSE CREATEDBY_CODI END, " +
+            "    LASTMODIFIEDBY_CODI = CASE WHEN LASTMODIFIEDBY_CODI = :codiAntic THEN :codiNou ELSE LASTMODIFIEDBY_CODI END " +
+            "WHERE CREATEDBY_CODI = :codiAntic OR LASTMODIFIEDBY_CODI = :codiAntic",
 			nativeQuery = true)
 	int updateUsuariAuditoria(
 			@Param("codiAntic") String codiAntic, 
@@ -545,7 +546,9 @@ public interface RegistreRepository extends JpaRepository<RegistreEntity, Long> 
 	
 	@Modifying
 	@Query(value = "update dis_registre " +
-			"set agafat_per = :codiNou where agafat_per = :codiAntic",
+            "SET agafat_per = CASE WHEN agafat_per = :codiAntic THEN :codiNou ELSE agafat_per END, " +
+            "    usuari_codi = CASE WHEN usuari_codi = :codiAntic THEN :codiNou ELSE usuari_codi END " +
+            "WHERE agafat_per = :codiAntic OR usuari_codi = :codiAntic",
 			nativeQuery = true)
 	int updateUsuariCodi(
 			@Param("codiAntic") String codiAntic, 

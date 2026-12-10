@@ -35,8 +35,9 @@ public interface ContingutComentariRepository extends JpaRepository<ContingutCom
 
 	@Modifying
 	@Query(value = "update dis_cont_comment " +
-			"set createdby_codi = :codiNou, lastmodifiedby_codi = :codiNou " +
-			"where createdby_codi = :codiAntic or lastmodifiedby_codi = :codiAntic",
+            "SET CREATEDBY_CODI = CASE WHEN CREATEDBY_CODI = :codiAntic THEN :codiNou ELSE CREATEDBY_CODI END, " +
+            "    LASTMODIFIEDBY_CODI = CASE WHEN LASTMODIFIEDBY_CODI = :codiAntic THEN :codiNou ELSE LASTMODIFIEDBY_CODI END " +
+            "WHERE CREATEDBY_CODI = :codiAntic OR LASTMODIFIEDBY_CODI = :codiAntic",
 			nativeQuery = true)
 	int updateUsuariAuditoria(
 			@Param("codiAntic") String codiAntic, 
