@@ -14,6 +14,8 @@ import org.springframework.security.core.Authentication;
 import javax.annotation.security.PermitAll;
 import javax.annotation.security.RolesAllowed;
 import javax.ejb.Stateless;
+import javax.ejb.TransactionAttribute;
+import javax.ejb.TransactionAttributeType;
 import java.util.List;
 import java.util.Properties;
 
@@ -144,6 +146,10 @@ public class AplicacioService extends AbstractService<es.caib.distribucio.logic.
 		return getDelegateService().updateUsuari(codi);
 	}
 	
+	// Sense transacció de l'EJB: el canvi de codi obre la seva (UsuariCodiHelper, REQUIRES_NEW amb timeout de 1200 s).
+	// Amb la per defecte del contenidor (uns 300 s), una línia lenta la faria caducar mentre està suspesa: el canvi es
+	// confirmaria però l'EJB no podria tancar la seva i la JSP mostraria un error (veure UsuariResourceServiceEjb).
+	@TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
 	@Override
 	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public Long updateUsuariCodi(String codiAntic, String codiNou) {
