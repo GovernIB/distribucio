@@ -311,24 +311,23 @@ export const MuiDataList: React.FC<MuiDataListProps> = (props) => {
         toolbarListElementsWithPositions,
         toolbarElementsWithPositions
     );
-    const toolbar = useDataToolbar(
-        title ?? capitalize(resourceName) ?? '<unknown>',
-        titleDisabled ?? false,
+    const toolbar = useDataToolbar({
+        title: title ?? capitalize(resourceName) ?? '<unknown>',
+        titleDisabled: titleDisabled ?? false,
         subtitle,
-        'default',
+        toolbarType: 'default',
         apiCurrentError,
-        <DataQuickFilter
-            value={quickFilter}
-            onChange={setQuickFilter}
-            sx={{ ml: 1 }} />,
-        refresh,
-        exportt,
-        toolbarBackButton,
+        quickFilterComponent: (
+            <DataQuickFilter value={quickFilter} onChange={setQuickFilter} sx={{ ml: 1 }} />
+        ),
+        doRefresh: refresh,
+        doExport: exportt,
+        toolbarShowBack: toolbarBackButton,
         toolbarHideExport,
         toolbarHideRefresh,
         toolbarHideQuickFilter,
-        joinedElementsWithPositions
-    );
+        toolbarElementsWithPositions: joinedElementsWithPositions,
+    });
     return (
         <>
             {!toolbarHide && toolbar}

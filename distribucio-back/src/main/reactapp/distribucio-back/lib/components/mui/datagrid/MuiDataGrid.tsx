@@ -51,7 +51,7 @@ import {
     DataCommonAdditionalAction,
 } from '../datacommon/MuiDataCommon';
 import DataQuickFilter from '../datacommon/DataQuickFilter';
-import { useDataToolbar, DataToolbarType } from '../datacommon/DataToolbar';
+import { useDataToolbar, DataToolbarType, UseDataToolbarProps } from '../datacommon/DataToolbar';
 import DataGridRow from './DataGridRow';
 import DataGridFooter from './DataGridFooter';
 import DataGridNoRowsOverlay from './DataGridNoRowsOverlay';
@@ -176,6 +176,8 @@ export type MuiDataGridProps = {
     toolbarAdditionalRow?: React.ReactElement;
     /** Estil minHeight per a la fila addicional */
     toolbarAdditionalRowMinHeight?: string;
+    /** Component personalitzat per a la barra d'eines */
+    CustomDataToolbar?: React.ComponentType<UseDataToolbarProps>;
     /** Adreça que s'ha de mostrar al fer clic sobre una fila de la graella (només es permet fer clic sobre les files si s'especifica algun valor) */
     rowLink?: string | ((row: any) => string);
     /** Adreça que s'ha de mostrar al fer clic sobre el botó per a mostrar els detalls d'una fila (només en mode només lectura) */
@@ -829,6 +831,7 @@ export const MuiDataGrid: React.FC<MuiDataGridProps> = (props) => {
         toolbarElementsWithPositions,
         toolbarAdditionalRow,
         toolbarAdditionalRowMinHeight,
+        CustomDataToolbar,
         rowLink,
         rowDetailLink,
         rowUpdateLink,
@@ -1196,27 +1199,31 @@ export const MuiDataGrid: React.FC<MuiDataGridProps> = (props) => {
             .map((c) => c.field);
         exportt(exportFields, exportFileType, true);
     };
-    const toolbar = useDataToolbar(
-        title ?? capitalize(resourceName) ?? '<unknown>',
-        titleDisabled ?? false,
+    const toolbarProps: UseDataToolbarProps = {
+        title: title ?? capitalize(resourceName) ?? '<unknown>',
+        titleDisabled: titleDisabled ?? false,
         subtitle,
         toolbarType,
-        apiCurrentError || apiDataCommonError,
-        <DataQuickFilter
-            value={quickFilter}
-            onChange={setQuickFilter}
-            setFocus={quickFilterSetFocus}
-            fullWidth={quickFilterFullWidth}
-            sx={{ ml: quickFilterFullWidth ? 0 : 1 }}
-        />,
-        refresh,
-        gridExport,
-        toolbarBackButton,
+        apiCurrentError: apiCurrentError || apiDataCommonError,
+        quickFilterComponent: (
+            <DataQuickFilter
+                value={quickFilter}
+                onChange={setQuickFilter}
+                setFocus={quickFilterSetFocus}
+                fullWidth={quickFilterFullWidth}
+                sx={{ ml: quickFilterFullWidth ? 0 : 1 }}
+            />
+        ),
+        doRefresh: refresh,
+        doExport: gridExport,
+        toolbarShowBack: toolbarBackButton,
         toolbarHideExport,
         toolbarHideRefresh,
         toolbarHideQuickFilter,
-        joinedToolbarElementsWithPositions
-    );
+        toolbarElementsWithPositions: joinedToolbarElementsWithPositions,
+    };
+    const defaultToolbar = useDataToolbar(toolbarProps);
+    const toolbar = CustomDataToolbar ? <CustomDataToolbar {...toolbarProps} /> : defaultToolbar;
     const getDataGridApi = () => ({
         refresh,
         export: gridExport,

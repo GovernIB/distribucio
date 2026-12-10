@@ -10,7 +10,7 @@ import { useBaseAppContext } from '../../BaseAppContext';
 
 export type DataToolbarType = 'default' | 'upper' | 'hidden';
 
-type DataToolbarProps = {
+export type DataToolbarProps = {
     title?: string | React.ReactNode;
     subtitle?: string;
     elementsWithPositions?: ReactElementWithPosition[];
@@ -18,21 +18,38 @@ type DataToolbarProps = {
     error?: any;
 };
 
-export const useDataToolbar = (
-    title: string | React.ReactNode,
-    titleDisabled: boolean,
-    subtitle: string | undefined,
-    toolbarType: DataToolbarType,
-    apiCurrentError: any,
-    quickFilterComponent: React.ReactElement,
-    doRefresh: () => void,
-    doExport: () => void,
-    toolbarShowBack?: boolean,
-    toolbarHideExport?: boolean,
-    toolbarHideRefresh?: boolean,
-    toolbarHideQuickFilter?: boolean,
-    toolbarElementsWithPositions?: ReactElementWithPosition[]
-) => {
+export type UseDataToolbarProps = {
+    title: string | React.ReactNode;
+    titleDisabled: boolean;
+    subtitle?: string;
+    toolbarType: DataToolbarType;
+    apiCurrentError?: any;
+    quickFilterComponent: React.ReactElement;
+    doRefresh: () => void;
+    doExport: () => void;
+    toolbarShowBack?: boolean;
+    toolbarHideExport?: boolean;
+    toolbarHideRefresh?: boolean;
+    toolbarHideQuickFilter?: boolean;
+    toolbarElementsWithPositions?: ReactElementWithPosition[];
+};
+
+export const useDataToolbar = (props: UseDataToolbarProps) => {
+    const {
+        title,
+        titleDisabled,
+        subtitle,
+        toolbarType,
+        apiCurrentError,
+        quickFilterComponent,
+        doRefresh,
+        doExport,
+        toolbarShowBack,
+        toolbarHideExport,
+        toolbarHideRefresh,
+        toolbarHideQuickFilter,
+        toolbarElementsWithPositions,
+    } = props;
     const { t, goBack } = useBaseAppContext();
     const isUpperToolbarType = toolbarType === 'upper';
     const isHiddenToolbarType = toolbarType === 'hidden';
@@ -83,7 +100,7 @@ export const useDataToolbar = (
     return !isHiddenToolbarType ? <DataToolbar {...toolbarElementProps} /> : null;
 };
 
-const DataToolbar: React.FC<DataToolbarProps> = (props) => {
+export const DataToolbar: React.FC<DataToolbarProps> = (props) => {
     const {
         title,
         subtitle,

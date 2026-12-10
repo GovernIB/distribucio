@@ -22,7 +22,7 @@ export type FilterProps = React.PropsWithChildren & {
     persistentStateActive?: true;
     /** La clau amb la que es desarà l'estat (s'utilitzarà el valor de resourceName si no s'especifica) */
     persistentStateKey?: string;
-    /** El magatzem del navegador que s'utilitzarà per a persistir l'estat (LocalStorage per defecte) */
+    /** El magatzem del navegador que s'utilitzarà per a persistir l'estat (sessionStorage per defecte) */
     persistentStateStorage?: 'local' | 'session';
     /** Referència a l'api del component */
     apiRef?: FilterApiRef;
@@ -30,6 +30,8 @@ export type FilterProps = React.PropsWithChildren & {
     springFilterBuilder: (data: any) => string | undefined;
     /** Dades inicials pel filtre */
     initialData?: any;
+    /** Dades restaurades per a sobreescriure els valors inicials del filtre sense modificar les dades de revert */
+    restoredData?: any;
     /** Dades addicionals pel filtre */
     additionalData?: any;
     /** Indica si s'ha de fer una petició onChange sense cap camp associat quan es crea el component */
@@ -50,7 +52,6 @@ export type FilterProps = React.PropsWithChildren & {
 
 const usePersistentState = (
     active: boolean,
-    initialDataProp: any,
     key: string,
     storeInLocalStorage?: boolean
 ) => {
@@ -58,31 +59,27 @@ const usePersistentState = (
     const { isAuthenticated, getUserId } = useAuthContext();
     const userSuffix = isAuthenticated ? '_' + getUserId().toUpperCase() : '';
     const storageKey = code + '_FLT_' + key.toUpperCase() + userSuffix;
+    const getStorage = () => (storeInLocalStorage ? localStorage : sessionStorage);
     const loadInitialState = () => {
         try {
-            const storage = storeInLocalStorage ? localStorage : sessionStorage;
-            const raw = storage.getItem(storageKey);
+            const raw = getStorage().getItem(storageKey);
             return raw ? JSON.parse(raw) : null;
         } catch {
             return null;
         }
     };
     const saveState = (state: any) => {
+        if (!active) {
+            return;
+        }
         try {
-            const storage = storeInLocalStorage ? localStorage : sessionStorage;
-            storage.setItem(storageKey, JSON.stringify(state));
+            getStorage().setItem(storageKey, JSON.stringify(state));
         } catch {}
     };
-    const initialState = active ? loadInitialState() : undefined;
-    const [initialData, setInitialData] = React.useState<Record<string, number>>(
-        initialState || initialDataProp
-    );
-    React.useEffect(() => {
-        active && saveState(initialData);
-    }, [initialData]);
+    const [persistedState] = React.useState<any>(active ? loadInitialState : undefined);
     return {
-        initialData,
-        setInitialData,
+        persistedState,
+        saveState,
     };
 };
 
@@ -122,7 +119,8 @@ export const Filter: React.FC<FilterProps> = (props) => {
         persistentStateKey,
         persistentStateStorage,
         springFilterBuilder,
-        initialData: initialDataProp,
+        initialData,
+        restoredData,
         additionalData,
         filterOnFieldEnterKeyPressed,
         onDataChange,
@@ -132,9 +130,8 @@ export const Filter: React.FC<FilterProps> = (props) => {
         children,
         ...otherFormProps
     } = props;
-    const { initialData, setInitialData } = usePersistentState(
+    const { persistedState, saveState } = usePersistentState(
         persistentStateActive ?? false,
-        initialDataProp,
         persistentStateKey ?? resourceName,
         persistentStateStorage === 'local'
     );
@@ -146,9 +143,10 @@ export const Filter: React.FC<FilterProps> = (props) => {
             const formData = data ?? formApiRef.current?.getData();
             const springFilter = springFilterBuilder(formData);
             onSpringFilterChange?.(springFilter);
+            saveState(formData);
         };
         if (validationActive) {
-            formApiRef.current?.validate().then(applyFilter);
+            formApiRef.current?.validate().then(applyFilter).catch(() => {});
         } else {
             applyFilter();
         }
@@ -162,10 +160,8 @@ export const Filter: React.FC<FilterProps> = (props) => {
         if (nextDataChangeAsUncontrolled) {
             setNextDataChangeAsUncontrolled(false);
             filter(data);
-            setInitialData(data);
         } else if (!buttonControlled) {
             filter(data);
-            setInitialData(data);
         }
     };
     const fieldTypeMap = new Map<string, string>([
@@ -215,6 +211,7 @@ export const Filter: React.FC<FilterProps> = (props) => {
                     resourceType="FILTER"
                     resourceTypeCode={code}
                     initialData={initialData}
+                    restoredData={persistedState ?? restoredData}
                     additionalData={additionalData}
                     onDataChange={handleDataChange}
                     fieldTypeMap={fieldTypeMap}

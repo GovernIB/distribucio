@@ -68,7 +68,9 @@ export const Toolbar: React.FC<ToolbarProps> = (props) => {
                     mr: 0,
                     mt: 0,
                     backgroundColor: error
-                        ? red[100]
+                        ? theme.palette.mode === 'dark'
+                            ? red[900]
+                            : red[100]
                         : upperToolbar
                           ? upperToolbarBgColor
                           : undefined,

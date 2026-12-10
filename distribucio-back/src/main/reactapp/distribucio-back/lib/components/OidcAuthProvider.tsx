@@ -102,15 +102,25 @@ export const AuthProvider = (props: AuthProviderProps) => {
                                 );
                             processUser(user);
                         } catch (error: any) {
-                            const requiresFreshSignin = [
-                                'login_required',
-                                'invalid_grant',
-                            ].includes(error.error);
-                            if (mandatory && requiresFreshSignin) {
+                            // Si l'autenticació és obligatòria es redirigeix al login sigui quin sigui l'error, no
+                            // només amb login_required o invalid_grant: si la renovació silenciosa falla per un altre
+                            // motiu (p.ex. la pàgina de l'iframe triga més del timeout de l'oidc-client-ts), amb
+                            // processUser(null) es quedaria carregant indefinidament. Si l'usuari ja té sessió al
+                            // servidor d'autenticació, el login el retorna directament a l'aplicació.
+                            if (mandatory) {
+                                const requiresFreshSignin = RENEW_ERRORS_REQUIRING_SIGNIN.includes(
+                                    error?.error
+                                );
+                                if (!requiresFreshSignin) {
+                                    logConsole.warn(
+                                        'Error en la renovació silenciosa. Redirigint a signin.',
+                                        error
+                                    );
+                                }
                                 debug &&
                                     logConsole.debug(
                                         'La renovació silenciosa ha fallat amb un codi ' +
-                                            error.error +
+                                            error?.error +
                                             '. Redirigint a signin.'
                                     );
                                 userManager.removeUser();

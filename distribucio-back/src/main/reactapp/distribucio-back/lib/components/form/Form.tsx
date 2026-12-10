@@ -43,6 +43,8 @@ export type FormProps = React.PropsWithChildren & {
     apiRef?: FormApiRef;
     /** Dades inicials pel formulari */
     initialData?: any;
+    /** Dades restaurades per a sobreescriure els valors inicials del formulari sense modificar les dades de revert */
+    restoredData?: any;
     /** Dades addicionals que s'enviaran amb les dades del formulari */
     additionalData?: any;
     /** Perspectives que s'enviaran al consultar la informació del recurs */
@@ -218,6 +220,7 @@ export const Form: React.FC<FormProps> = (props) => {
         id: idProp,
         apiRef: apiRefProp,
         initialData: initialDataProp,
+        restoredData: restoredDataProp,
         additionalData: additionalDataProp,
         perspectives,
         customFields,
@@ -445,21 +448,23 @@ export const Form: React.FC<FormProps> = (props) => {
     const reset = (
         data: any,
         newId?: any,
-        revertData?: any,
+        initialData?: any,
+        restoredData?: any,
         navigateToLink?: boolean,
         isDataInitialized?: boolean
     ) => {
-        const joinedData = { ...data, ...revertData };
+        const baselineData = { ...data, ...initialData };
+        const activeData = { ...baselineData, ...restoredData };
         dataDispatchAction({
             type: FormFieldDataActionType.RESET,
-            payload: joinedData,
+            payload: activeData,
         });
         setIsLoading(false);
-        setModified(false);
+        setModified(!shallowEqual(activeData, baselineData));
         setExternalModified(false);
-        setRevertData(data); // TODO: revisar al actualizar
+        setRevertData(baselineData);
         setApiFieldErrors(undefined);
-        validateWithValidator(joinedData);
+        validateWithValidator(activeData);
         setIsDataInitialized(isDataInitialized != null ? isDataInitialized : true);
         if (navigateToLink) {
             if (id == null) {
@@ -473,7 +478,7 @@ export const Form: React.FC<FormProps> = (props) => {
             }
         }
         newId !== undefined && setInternalId(newId);
-        onReset?.(joinedData);
+        onReset?.(activeData);
     };
     const externalReset = (data?: any, id?: any) => {
         // Versió de reset per a cridar externament mitjançant l'API
@@ -509,7 +514,7 @@ export const Form: React.FC<FormProps> = (props) => {
                             ...realInitialData
                         } = initialData;
                         id != null && setApiActions(initialDataActions);
-                        reset(realInitialData, undefined, initialDataProp);
+                        reset(realInitialData, undefined, initialDataProp, restoredDataProp);
                         resolve(realInitialData);
                     })
                     .catch(reject);
@@ -620,6 +625,7 @@ export const Form: React.FC<FormProps> = (props) => {
                             reset(
                                 savedData,
                                 id == null ? savedData.id : undefined,
+                                undefined,
                                 undefined,
                                 true,
                                 false

@@ -1,4 +1,5 @@
 import React from 'react';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useResourceApiContext } from '../../ResourceApiContext';
 import { DetailFieldCustomProps } from '../../detail/DetailField';
@@ -14,20 +15,21 @@ export const MuiDetailField: React.FC<DetailFieldCustomProps> = (props) => {
     });
     if (inline) {
         return (
-            <Typography variant="body1" gutterBottom>
-                <strong>{label}:</strong> {formattedValue}
-            </Typography>
+            <Stack direction="row">
+                <Typography variant="body1" color="text.secondary">
+                    <strong>{label + ':'}</strong>
+                </Typography>
+                &nbsp;<Typography variant="body1">{formattedValue}</Typography>
+            </Stack>
         );
     } else {
         return (
-            <>
-                <Typography variant="subtitle2" color="text.secondary">
+            <Stack>
+                <Typography variant="caption" color="text.secondary">
                     {label}
                 </Typography>
-                <Typography variant="body1" gutterBottom>
-                    {formattedValue}
-                </Typography>
-            </>
+                <Typography>{formattedValue}</Typography>
+            </Stack>
         );
     }
 };
