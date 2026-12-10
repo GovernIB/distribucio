@@ -661,6 +661,9 @@ const translationCa = {
                 processats: 'Processats',
                 errors: 'Errors',
                 tempsMitja: 'Temps mitjà (segons)',
+                tempsFirmaMitja: 'Temps mitjà firma (segons)',
+                tempsValidacioMitja: 'Temps mitjà validació (segons)',
+                tempsDesatMitja: 'Temps mitjà desar (segons)',
             },
         },
         monitorSistema: {

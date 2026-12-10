@@ -75,6 +75,24 @@ function buildChartEntitat(chart) {
    				'borderColor': '#ecc6d9'
    			});	   				
 				            	
+			chart.data.datasets.push({
+   				'data': response.map(item => item.processTimeFirma/1000),
+   				'label': '<spring:message code="histogram.pendents.TEMPS_MITJA_FIRMA"/>',
+   				'backgroundColor': "rgba(0,0,0,0.0)",
+   				'borderColor': '#c6eccf'
+   			});
+			chart.data.datasets.push({
+   				'data': response.map(item => item.processTimeValidacio/1000),
+   				'label': '<spring:message code="histogram.pendents.TEMPS_MITJA_VALIDACIO"/>',
+   				'backgroundColor': "rgba(0,0,0,0.0)",
+   				'borderColor': '#c6d9ec'
+   			});
+			chart.data.datasets.push({
+   				'data': response.map(item => item.processTimeDesat/1000),
+   				'label': '<spring:message code="histogram.pendents.TEMPS_MITJA_DESAR"/>',
+   				'backgroundColor': "rgba(0,0,0,0.0)",
+   				'borderColor': '#ecc6ec'
+   			});
     	}
     	
         chart.update(); 

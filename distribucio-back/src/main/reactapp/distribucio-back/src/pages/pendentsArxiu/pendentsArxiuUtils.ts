@@ -6,6 +6,9 @@ export type EntradaHistograma = {
     errors: number;
     /** Temps mig de processament d'una anotació, en mil·lisegons. */
     tempsMitjaMs: number;
+    tempsFirmaMitja: number;
+    tempsValidacioMitja: number;
+    tempsDesatMitja: number;
 };
 
 /** Resultat de l'acció OBTENIR_HISTOGRAMA (PendentsArxiuResource.Histograma al backend). */

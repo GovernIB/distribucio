@@ -45,6 +45,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.ws.soap.SOAPFaultException;
 
 import es.caib.distribucio.persist.entity.*;
+import es.caib.distribucio.plugin.utils.TempsAccioCollector;
 import org.apache.commons.io.FilenameUtils;
 import org.fundaciobit.pluginsib.utils.signature.SignatureCommonUtils;
 import org.slf4j.Logger;
@@ -652,9 +653,9 @@ public class RegistreHelper {
 		
 		Timer.Context context = metricRegistry.timer(MetricRegistry.name(GuardarAnotacioPendentThread.class, "processarAnotacioPendentArxiu")).time();
 		logger.debug("Processant anotacio pendent de guardar a l'arxiu (registreId=" + registreId + ")");
-		
-		long startTime = new Date().getTime();
-    	
+		TempsAccioCollector.init();
+		long startTime = System.currentTimeMillis();
+
     	Throwable excepcio = null;
         try {
 			excepcio = processarAnotacioPendentArxiu(registreId);
@@ -665,17 +666,19 @@ public class RegistreHelper {
 		} catch (Throwable e) {
 			excepcio = e;
 		} finally {
-			
-			long stopTime = new Date().getTime();
-			
-			if (excepcio == null){
-				historicsPendentHelper.addHistogramProcessat(stopTime - startTime);
-				
+			long tempsTotal = System.currentTimeMillis() - startTime;
+			if (excepcio == null) {
+				historicsPendentHelper.addHistogramProcessat(
+						tempsTotal,
+						TempsAccioCollector.get(TempsAccioCollector.Seccio.FIRMA),
+						TempsAccioCollector.get(TempsAccioCollector.Seccio.VALIDACIO),
+						TempsAccioCollector.get(TempsAccioCollector.Seccio.DESAT)
+				);
 			} else {
 				historicsPendentHelper.addHistogramError();
 				logger.error("Error processant l'anotacio pendent de l'arxiu (pendentId=" + registreId +  "): " + excepcio.getMessage(), excepcio);
 			}
-				
+			TempsAccioCollector.clear();
 		}
 		context.stop();
 	}
@@ -1018,8 +1021,9 @@ public class RegistreHelper {
 					try {
 						logger.debug("Validant la firma " + nFirma++ + "/" + annex.getFirmes().size() + " " + firma.getTipus()
 									 + " de l'annex \"" + annex.getTitol() + "\" de l'anotació " + annex.getRegistre().getIdentificador());
-						
+						long t0 = System.currentTimeMillis();
 						ValidaSignaturaResposta validacioFirma = pluginHelper.validaSignaturaObtenirDetalls(fitxer.getNom(), annex.getFitxerTipusMime(), documentContingut, firmaContingut, registre.getNumero());
+						TempsAccioCollector.add(TempsAccioCollector.Seccio.VALIDACIO, System.currentTimeMillis() - t0);
 						switch(validacioFirma.getStatus()) {
 							case ValidaSignaturaResposta.FIRMA_VALIDA:
 								validacioFirmaEstat = ValidacioFirmaEnum.FIRMA_VALIDA;
@@ -1051,7 +1055,9 @@ public class RegistreHelper {
 			} else {
 				// 1- Valida el document com si no tingués firmes
 				try {
+					long t0 = System.currentTimeMillis();
 					ValidaSignaturaResposta validacioFirma = pluginHelper.validaSignaturaObtenirDetalls(fitxer.getNom(), annex.getFitxerTipusMime(), documentContingut, firmaContingut, registre.getNumero());
+                    TempsAccioCollector.add(TempsAccioCollector.Seccio.VALIDACIO, System.currentTimeMillis() - t0);
 					switch(validacioFirma.getStatus()) {
 						case ValidaSignaturaResposta.FIRMA_VALIDA:
 							validacioFirmaEstat = ValidacioFirmaEnum.FIRMA_VALIDA;
@@ -1294,12 +1300,14 @@ public class RegistreHelper {
 		try {
 			final Timer timearxiuDocumentConsultar = metricRegistry.timer(MetricRegistry.name(RegistreServiceImpl.class, "getAnnexosAmbArxiu.arxiuDocumentConsultar"));
 			Timer.Context contexarxiuDocumentConsultar = timearxiuDocumentConsultar.time();
+            long t0 = System.currentTimeMillis();
 			Document document = pluginHelper.arxiuDocumentConsultar(
 					annexEntity.getFitxerArxiuUuid(), 
 					null, 
 					true,
 					registre.getNumero());
 			contexarxiuDocumentConsultar.stop();
+            TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 
 			// set fitxer size if unset
 			if (annexEntity.getFitxerTamany() <= 0 && document.getContingut() != null) {
@@ -1344,12 +1352,14 @@ public class RegistreHelper {
 							}
 							final Timer timevalidaSignaturaObtenirDetalls = metricRegistry.timer(MetricRegistry.name(RegistreServiceImpl.class, "getAnnexosAmbArxiu.validaSignaturaObtenirDetalls"));
 							Timer.Context contevalidaSignaturaObtenirDetalls = timevalidaSignaturaObtenirDetalls.time();
+                            long t1 = System.currentTimeMillis();
 							ValidaSignaturaResposta validacioFirma = pluginHelper.validaSignaturaObtenirDetalls(
 									annexEntity.getFitxerNom(),
 									annexEntity.getFitxerTipusMime(),									
 									documentContingut,
 									firmaContingut,
 									registre.getNumero()) ;
+                            TempsAccioCollector.add(TempsAccioCollector.Seccio.VALIDACIO, System.currentTimeMillis() - t1);
 							List<ArxiuFirmaDetallDto> firmaDetalls = validacioFirma.getFirmaDetalls();
 							contevalidaSignaturaObtenirDetalls.stop();
 							registreFirmaDetallRepository.deleteAll(firma.getDetalls());
@@ -2442,12 +2452,13 @@ public class RegistreHelper {
 		
 		// Comprovar si l'annex està custodiat i si està com a definitiu
 		if (annex.getFitxerArxiuUuid() != null) {
+            long t0 = System.currentTimeMillis();
 			Document annexArxiu = pluginHelper.arxiuDocumentConsultar(
 					annex.getFitxerArxiuUuid(), 
 					null, 
 					false, 
 					registre.getNumero());
-			
+			TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 			isAnnexDefinitiuInArxiu = DocumentEstat.DEFINITIU.equals(annexArxiu.getEstat());
 			if (isAnnexDefinitiuInArxiu && annex.getFirmaCsv() == null) {
 				annex.updateFirmaCsv(annexArxiu.getDocumentMetadades().getCsv());

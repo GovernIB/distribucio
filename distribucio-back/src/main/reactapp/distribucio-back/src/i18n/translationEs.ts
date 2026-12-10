@@ -661,6 +661,9 @@ const translationEs = {
                 processats: 'Procesados',
                 errors: 'Errores',
                 tempsMitja: 'Tiempo medio (segundos)',
+                tempsFirmaMitja: 'Tiempo medio firma (segons)',
+                tempsValidacioMitja: 'Tiempo medio validación (segons)',
+                tempsDesatMitja: 'Tiempo medio guardar (segons)',
             },
         },
         monitorSistema: {

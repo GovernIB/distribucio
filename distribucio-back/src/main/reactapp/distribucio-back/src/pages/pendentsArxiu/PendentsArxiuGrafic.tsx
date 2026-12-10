@@ -10,6 +10,9 @@ const COLOR_PENDENTS = '#4db8ff';
 const COLOR_PROCESSATS = '#79d279';
 const COLOR_ERRORS = '#ff4d4d';
 const COLOR_TEMPS_MITJA = '#ecc6d9';
+const COLOR_TEMPS_MITJA_FIRMA = '#c6eccf';
+const COLOR_TEMPS_MITJA_VALIDACIO = '#c6d9ec';
+const COLOR_TEMPS_MITJA_DESAR = '#ecc6ec';
 
 type PendentsArxiuGraficProps = {
     entrades?: EntradaHistograma[];
@@ -76,6 +79,27 @@ export const PendentsArxiuGrafic: React.FC<PendentsArxiuGraficProps> = ({ entrad
                         label: serie('tempsMitja'),
                         data: entrades.map((entrada) => msASegons(entrada.tempsMitjaMs)),
                         color: COLOR_TEMPS_MITJA,
+                        showMark: false,
+                    },
+                    {
+                        id: 'tempsFirmaMitja',
+                        label: serie('tempsFirmaMitja'),
+                        data: entrades.map((entrada) => msASegons(entrada.tempsFirmaMitja)),
+                        color: COLOR_TEMPS_MITJA_FIRMA,
+                        showMark: false,
+                    },
+                    {
+                        id: 'tempsValidacioMitja',
+                        label: serie('tempsValidacioMitja'),
+                        data: entrades.map((entrada) => msASegons(entrada.tempsValidacioMitja)),
+                        color: COLOR_TEMPS_MITJA_VALIDACIO,
+                        showMark: false,
+                    },
+                    {
+                        id: 'tempsDesatMitja',
+                        label: serie('tempsDesatMitja'),
+                        data: entrades.map((entrada) => msASegons(entrada.tempsDesatMitja)),
+                        color: COLOR_TEMPS_MITJA_DESAR,
                         showMark: false,
                     },
                 ]}

@@ -17,6 +17,7 @@ import java.util.TimeZone;
 
 import javax.activation.MimetypesFileTypeMap;
 
+import es.caib.distribucio.plugin.utils.TempsAccioCollector;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -175,6 +176,7 @@ public class DistribucioPluginArxiuImpl extends DistribucioAbstractPluginPropert
 						System.currentTimeMillis() - t0);
 				identificador = expedientCreat.getIdentificador();
 				salutPluginComponent.incrementarOperacioOk(System.currentTimeMillis() - start);
+                TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 			} catch (Exception ex) {
 				salutPluginComponent.incrementarOperacioError();
 				if (ex.getMessage().contains("Duplicate child name not allowed") 
@@ -506,6 +508,7 @@ public class DistribucioPluginArxiuImpl extends DistribucioAbstractPluginPropert
 					accioDescripcio,
 					accioParams,
 					System.currentTimeMillis() - t0);
+            TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 		} catch (Exception ex) {
 			salutPluginComponent.incrementarOperacioError();
 			String errorDescripcio = "Error al esborrar l'expedient. ";
@@ -548,6 +551,7 @@ public class DistribucioPluginArxiuImpl extends DistribucioAbstractPluginPropert
 						accioDescripcio,
 						accioParams,
 						System.currentTimeMillis() - t0);
+                TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 			} catch (Exception ex) {
 				salutPluginComponent.incrementarOperacioError();
 				String errorDescripcio = "Error modificant el document a definitiu. ";
@@ -705,6 +709,7 @@ public class DistribucioPluginArxiuImpl extends DistribucioAbstractPluginPropert
 						System.currentTimeMillis() - t0);
 			}
 			salutPluginComponent.incrementarOperacioOk(System.currentTimeMillis() - start);
+            TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 			return annexFitxerArxiuUuid;
 		} catch (Exception ex) {
 			salutPluginComponent.incrementarOperacioError();
@@ -1025,6 +1030,7 @@ public class DistribucioPluginArxiuImpl extends DistribucioAbstractPluginPropert
 					usuariIntegracio,
 					accioParams,
 					System.currentTimeMillis() - t0);
+			TempsAccioCollector.add(TempsAccioCollector.Seccio.FIRMA, System.currentTimeMillis() - t0);
 			return signatura;
 		} catch (Throwable ex) {
 			String errorDescripcio = "Error al firmar document en servidor. ";
@@ -1104,6 +1110,7 @@ public class DistribucioPluginArxiuImpl extends DistribucioAbstractPluginPropert
 					accioDescripcio,
 					accioParams,
 					System.currentTimeMillis() - start);
+            TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - start);
 		} catch (Exception ex) {
 			salutPluginComponent.incrementarOperacioError();
 			String excMsg = ex.getMessage();
@@ -1142,6 +1149,7 @@ public class DistribucioPluginArxiuImpl extends DistribucioAbstractPluginPropert
 					accioDescripcio,
 					accioParams,
 					System.currentTimeMillis() - t0);
+            TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 		} catch (Exception ex) {
 			String errorDescripcio = "Error al generar la versió imprimible del document. ";
 			integracioAddAccioError(

@@ -76,6 +76,9 @@ public class PendentsArxiuResource extends BaseResource<String> {
 		private int errors;
 		/** Temps mig de processament d'una anotació, en mil·lisegons. */
 		private float tempsMitjaMs;
+        private float tempsFirmaMitja;
+        private float tempsValidacioMitja;
+        private float tempsDesatMitja;
 	}
 
 }
