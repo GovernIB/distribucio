@@ -56,6 +56,8 @@ export const useConfig = () :ConfigContextType => {
     };
 
     const getByNameAndEntity = (name:string, entitat:string = currentEntitat): any | undefined => {
+        if (name == null || entitat == null)
+            return null;
         return getByName( construirKeyEspecifica(name, entitat) );
     }
 

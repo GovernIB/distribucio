@@ -18,6 +18,7 @@ import IconButton from '@mui/material/IconButton';
 import { useConfig } from '../../components/ConfigProvider.tsx';
 import useProcesEstatLegend from '../../components/ProcesEstatLegend.tsx';
 import {useNumAnotacio} from "../../components/NumAnotacio.tsx";
+import {ROLE_USER, useDistribucioContext} from "../../components/DistribucioContext.ts";
 
 const RegistreAvisos = ({ entity }: any) => {
     const { t } = useTranslation();
@@ -219,9 +220,11 @@ export const RegistreGrid = () => {
     const { handleOpen: handleOpen, component: component } = useProcesEstatLegend();
     const { column: commentsColumn, component: dialogComponent } = useCommentsColumn();
 
-    const { getByName } = useConfig();
+    const { currentRole, currentEntitat } = useDistribucioContext()
+    const { getByName, getByNameAndEntity } = useConfig();
 
     const isPermesAssignarAnotacions = getByName('es.caib.distribucio.assignar.anotacions');
+    const isEnviarConeixementActiu = getByNameAndEntity('es.caib.distribucio.contingut.enviar.coneixement', currentEntitat?.codi);
 
     const additionalColumns: any[] = [
         ...columns(t, handleOpen),
@@ -283,6 +286,7 @@ export const RegistreGrid = () => {
         <GridPage>
             <ScreenFrame icon={icons.anotacio} title={t('page.registre.title')}>
                 <RegistreFilter
+                    isPermesAssignarAnotacions={isPermesAssignarAnotacions}
                     onSpringFilterChange={setSpringFilter}
                     onNamedQueriesChange={setNamedQueries}
                     onReady={() => setFiltreLlest(true)}
@@ -305,6 +309,17 @@ export const RegistreGrid = () => {
 
                         onRowClick={(params: any) => {
                             handleDetail(params?.row?.id, params?.row);
+                        }}
+                        rowProps={(row: any) => {
+                            const color = row?.darrerMovimentResource?.perConeixement ?'#5bc0de' :'#ff9c59';
+                            return (currentRole == ROLE_USER && isEnviarConeixementActiu)
+                                ? {
+                                    'box-shadow': `${color} -6px 0px 0px`,
+                                    'border-left': `6px solid ${color}`,
+                                }
+                                : {
+                                    'padding-left': '6px',
+                                };
                         }}
                         rowAdditionalActions={additionalActions}
                         // reactlib crea la columna del menú d'accions amb 100px fixos i només hi va el

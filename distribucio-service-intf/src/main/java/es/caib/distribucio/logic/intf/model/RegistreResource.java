@@ -467,6 +467,8 @@ public class RegistreResource extends ContingutResource {
         private RegistreProcesEstatEnum procesEstat;
         private boolean ambErrors;
         private boolean sobreescriure;
+        private ResourceReference<UsuariLlistatResource, String> assignacio;
+        private boolean senseAssignar;
         private RegistreNombreAnnexesEnumDto nombreAnnexes;
         private ResourceReference<ProcedimentResource, Long> procediment;
         private ResourceReference<ServeiResource, Long> servei;

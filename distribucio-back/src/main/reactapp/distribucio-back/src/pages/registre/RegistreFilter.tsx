@@ -7,7 +7,7 @@ import {useTranslation} from 'react-i18next';
 import {ROLE_ADMIN, ROLE_ADMIN_LECTURA, useDistribucioContext} from "../../components/DistribucioContext.ts";
 import { icons } from '../../util/icons';
 
-const RegistreFilterForm: React.FC<any> = ({ isAdmin }: any) => {
+const RegistreFilterForm: React.FC<any> = ({ isAdmin, isPermesAssignarAnotacions }: any) => {
     const { t } = useTranslation();
     const { data } = useFormContext();
 
@@ -51,12 +51,16 @@ const RegistreFilterForm: React.FC<any> = ({ isAdmin }: any) => {
                         name="annexosInterns"
                         hidden={!isAdmin}
                     />
-                    <GridFormField size={{ xs: 12, sm: 6, md: 3.5 }} name="backoffice"
+                    <GridFormField size={{ xs: 12, sm: 6, md: 3 }} name="backoffice"
                                    additionalOpctions={() => [{id: -1, description: "Sense backoffice"}]} valueField={'codi'} />
                     <GridFormField size={{ xs: 12, sm: 6, md: 1.25 }} name="estat" />
                     <GridFormField size={{ xs: 12, sm: 6, md: 2.5 }} name="procesEstat" />
                     <GridButtonField icon={icons.error} size={{ xs: 12, sm: 1, md: 0.5 }} name="ambErrors" />
-                    <GridFormField size={{ xs: 12, sm: 6, md: 2 }} name="sobreescriure" hidden={!isAdmin} />
+                    <GridFormField size={{ xs: 12, sm: 6, md: 2.5 }} name="sobreescriure" hidden={!isAdmin} />
+
+                    <GridFormField size={{ xs: 12, sm: 6, md: 2 }} name="assignacio" hidden={isAdmin || !isPermesAssignarAnotacions} />
+                    <GridButtonField icon={'person_off'} size={{ xs: 12, sm: 1, md: 0.5 }} name="senseAssignar" hidden={isAdmin || !isPermesAssignarAnotacions} />
+
                     <GridFormField size={{ xs: 12, sm: 6, md: 2.25 }} name="nombreAnnexes" />
                     <GridFormField
                         size={{ xs: 12, sm: 6, md: 4 }}
@@ -148,21 +152,23 @@ const springFilterBuilder = (data: any, setNamedQuery?: (value:string[]) => void
         data?.isAdmin && data?.sobreescriure && builder.eq('sobreescriure', data?.sobreescriure),
         builder.eq('procedimentCodi', `'${data?.procediment?.id}'`),
         builder.eq('serveiCodi', `'${data?.servei?.id}'`),
+        !data?.isAdmin && data?.isPermesAssignarAnotacions && builder.eq('agafatPer.id', `'${data?.assignacio?.id}'`),
+        !data?.isAdmin && data?.isPermesAssignarAnotacions && data?.senseAssignar && builder.eq('agafatPer', null),
     );
 };
 
-export const RegistreFilter: React.FC<any> = (props) => {
+export const RegistreFilter: React.FC<any> = ({isPermesAssignarAnotacions, ...props}) => {
     const { currentRole } = useDistribucioContext()
     const isAdmin = currentRole == ROLE_ADMIN || currentRole == ROLE_ADMIN_LECTURA
     return (
         <StyledMuiFilter
             resourceName="registreResource"
             code="FILTER"
-            springFilterBuilder={(data:any) => springFilterBuilder({...data, isAdmin}, props.onNamedQueriesChange)}
+            springFilterBuilder={(data:any) => springFilterBuilder({...data, isAdmin, isPermesAssignarAnotacions}, props.onNamedQueriesChange)}
             advancedSearch
             {...props}
         >
-            <RegistreFilterForm isAdmin={isAdmin} />
+            <RegistreFilterForm isAdmin={isAdmin} isPermesAssignarAnotacions={isPermesAssignarAnotacions} />
         </StyledMuiFilter>
     );
 };

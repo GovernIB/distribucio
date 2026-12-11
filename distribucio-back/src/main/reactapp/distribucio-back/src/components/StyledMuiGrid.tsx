@@ -144,6 +144,8 @@ export type StyledMuiGridProps = Omit<MuiDataGridProps, 'toolbarElementsWithPosi
     toolbarMassiveActions?: MassiveActionProps[],
     /** Acció a executar en clicar el botó de refresc (a més del refresc intern de la graella). */
     onRefresh?: () => void;
+    /** Acció per aplicar estil a linies especifiques */
+    rowProps?: (row:any) => any,
 };
 
 // Props que es fixaran per defecte a tot el projecte.
@@ -186,8 +188,10 @@ const StyledMuiGrid = (props: StyledMuiGridProps) => {
         sx,
         columns,
         onRowClick,
+        rowProps,
         ...others
     } = { ...defaultProps, ...props };
+    const [gridRows, setGridRows] = useState<any[]>([]);
     // Memoritzat: la llibreria torna a processar les columnes cada vegada que canvia l'array.
     const columnsAmbParagrafs = useMemo(() => ambParagrafsLlargs(columns), [columns]);
 
@@ -261,6 +265,15 @@ const StyledMuiGrid = (props: StyledMuiGridProps) => {
     const setGridSelectedRows = (value:any) => {
         datagridApiRef?.current?.setRowSelectionModel?.(toSelectionModel(value))
     }
+
+    const rowStyles = useMemo(() => (
+        gridRows.map((row: any) => {
+            const style = rowProps?.(row);
+            return style
+                ? `.row-with-color-${row.id} { ${Object.entries(style).map(([k, v]) => `${k}: ${v};`).join(' ')} }`
+                : '';
+        }).join('\n')
+    ), [gridRows]);
 
     // Custom row styling with colored bar
     const getRowClassName = (params: any): string =>
@@ -365,6 +378,7 @@ const StyledMuiGrid = (props: StyledMuiGridProps) => {
                 }),
             }}
         >
+            <style>{rowStyles}</style>
             {toolbarShowFilterCount && infoSlot != null
                 ? createPortal(<FilterCountChip filter={filter} filterCount={filterCount} />, infoSlot)
                 : null}
@@ -445,6 +459,9 @@ const StyledMuiGrid = (props: StyledMuiGridProps) => {
                         },
                     ]
                 }
+                onRowsChange={(rows, _info) => {
+                    setGridRows([...rows]);
+                }}
                 onRowSelectionModelChange={(newSelection, details) => {
                     const ids = fromSelectionModel(newSelection);
                     setSelectedRows(ids);
