@@ -63,6 +63,7 @@ const AnnexFilterForm: React.FC = () => {
 
                     <GridFormField size={{ xs: 12, sm: 6, md: 2.5 }} name="midaMinima" />
                     <GridFormField size={{ xs: 12, sm: 6, md: 2.5 }} name="midaMaxima" />
+                    <GridFormField size={{ xs: 12, sm: 6, md: 2.5 }} name="firmaValidada" />
                 </>
             )}
         </>
@@ -80,6 +81,8 @@ const springFilterBuilder = (data: any) => {
         builder.betweenDates('dataAnotacio', data?.dataAnotacioInici, data?.dataAnotacioFi),
         builder.like('fitxerNom', data?.fitxerNom),
         builder.between('fitxerTamany', mbToBytes(data?.midaMinima), mbToBytes(data?.midaMaxima)),
+        data?.firmaValidada === "true" && builder.inside("validacioFirmaEstat", ["'FIRMA_VALIDA'", "'SENSE_FIRMES'"]),
+        data?.firmaValidada === "false" && builder.not(builder.inside("validacioFirmaEstat", ["'FIRMA_VALIDA'", "'SENSE_FIRMES'"])),
     );
 };
 

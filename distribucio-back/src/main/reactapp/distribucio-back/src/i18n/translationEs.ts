@@ -431,10 +431,15 @@ const translationEs = {
                     duplicat: 'Ya existe una ejecución masiva pendiente de los elementos seleccionados: {{elements}}',
                 },
                 validarFirmes: {
+                    label: "Validar firmas",
                     valides: 'Las firmas del anexo son válidas',
                     noValides: 'Las firmas no son válidas',
                     errorValidant: 'Las firmas no se han podido validar',
                     custodiat: 'Anexo custodiado correctamente',
+                },
+                validarFirmesMultiple: {
+                    label: 'Validar firmas',
+                    duplicat: 'Los siguientes anexos ya tienen una ejecución masiva en curso: {{elements}}',
                 },
                 error: 'No se ha podido ejecutar la acción',
             },

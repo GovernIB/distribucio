@@ -1064,6 +1064,60 @@ public class ExecucioMassivaController extends BaseUserOAdminController {
 		
 		return "processamentAnnexosMultiple";
 	}
+    @RequestMapping(value = "/validarFirmes", method = RequestMethod.GET)
+    public String annexValidarFirmesGet(
+            HttpServletRequest request,
+            Model model) {
+        Object command = new Object();
+        List<Long> annexosSeleccionats = this.getRegistresSeleccionats(request, SESSION_ATTRIBUTE_SELECCIO_ANNEXOS_ADMIN);
+        String redireccio = comprovarExistenciaExecucioMassivaPendent(
+                request,
+                "redirect:../annexosAdmin",
+                annexosSeleccionats);
+        if (redireccio != null)
+            return redireccio;
+        model.addAttribute("processamentAnnexosMultiple", command);
+        model.addAttribute("annexos", obtenirSeleccioAnnexos(request));
+        return "processamentAnnexosMultiple";
+    }
+
+    @RequestMapping(value = "/validarFirmes", method = RequestMethod.POST)
+    public String annexValidarFirmes(
+            HttpServletRequest request,
+            Model model) {
+        try {
+            EntitatDto entitatActual = getEntitatActualComprovantPermisAdmin(request);
+            List<RegistreAnnexDto> annexosSeleccionats = obtenirSeleccioAnnexos(request);
+            if (!annexosSeleccionats.isEmpty()) {
+                crearExecucioMassivaAnnexos(
+                        request,
+                        annexosSeleccionats,
+                        entitatActual,
+                        ExecucioMassivaTipusDto.VALIDAR_FIRMES,
+                        null);
+            } else {
+                return getModalControllerReturnValueError(
+                        request,
+                        "redirect:../annexosAdmin",
+                        "accio.massiva.controller.annex.seleccio.buida");
+            }
+            MissatgesHelper.success(
+                    request,
+                    getMessage(
+                            request,
+                            "accio.massiva.controller.accion.crear.ok")
+            );
+            return "redirect:/modal/massiva/consulta/0";
+        } catch (Exception e) {
+            MissatgesHelper.error(
+                    request,
+                    getMessage(
+                            request,
+                            "accio.massiva.controller.accion.crear.ko")
+            );
+        }
+        return "processamentAnnexosMultiple";
+    }
 
 	//Private methods//
 

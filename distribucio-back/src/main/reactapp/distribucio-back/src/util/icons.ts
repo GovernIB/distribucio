@@ -78,6 +78,7 @@ export const icons = {
     reprenExecucio: 'play_circle',
     pausaExecucio: 'pause',
     desaDefinitiu: 'edit_note',
+    validaFirma: 'check',
     afegeixUsuari: 'person_add',
     bloqueja: 'lock',
     desbloqueja: 'lock_open_right',

@@ -4,6 +4,7 @@
 package es.caib.distribucio.back.command;
 import java.util.Date;
 
+import es.caib.distribucio.logic.intf.dto.AnnexFiltreFirmaValidadaEnumDto;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang.builder.ToStringBuilder;
@@ -32,6 +33,7 @@ public class AnnexosFiltreCommand {
 	private Date dataRecepcioInici;
 	private Date dataRecepcioFi;
 	private Integer numeroCopia;
+    private AnnexFiltreFirmaValidadaEnumDto firmaValidada;
 
     private Float midaMinima;
     private Float midaMaxima;

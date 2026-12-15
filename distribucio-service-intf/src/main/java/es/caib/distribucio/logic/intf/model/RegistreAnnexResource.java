@@ -207,6 +207,7 @@ public class RegistreAnnexResource extends BaseResource<Long> {
 		private ArxiuFirmaTipusEnumDto tipusFirma;
 		private LocalDate dataAnotacioInici = LocalDate.from(LocalDate.now().minusMonths(3).atStartOfDay(ZoneId.systemDefault()));
 		private Date dataAnotacioFi;
+        private Boolean firmaValidada;
 
         private Float midaMinima;
         private Float midaMaxima;

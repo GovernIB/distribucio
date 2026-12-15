@@ -15,6 +15,9 @@ import java.util.Set;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import es.caib.distribucio.logic.intf.dto.RegistreAnnexDto;
+import es.caib.distribucio.logic.intf.registre.ValidacioFirmaEnum;
+import es.caib.distribucio.logic.intf.service.RegistreService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +63,8 @@ public class AnnexosAdminController extends BaseAdminController {
 	private AnnexosService annexosService;
 	@Autowired
 	private ConfigService configService;
+    @Autowired
+    private RegistreService registreService;
 
 
 	@RequestMapping(method = RequestMethod.GET)
@@ -240,7 +245,38 @@ public class AnnexosAdminController extends BaseAdminController {
 //						true));
 //		return "processamentAnnexosMultiple";
 //	}
-//	
+//
+    @RequestMapping(value = "/{id}/validarFirmes", method = RequestMethod.GET)
+    public String validarFirmes(
+            HttpServletRequest request,
+            @PathVariable Long id,
+            Model model) {
+        EntitatDto entitatActual = getEntitatActualComprovantPermisAdmin(request);
+        try {
+            List<RegistreAnnexDto> annexos = annexosService.findMultiple(entitatActual.getId(), Arrays.asList(id), true);
+            if (annexos.isEmpty()) {
+                MissatgesHelper.error(request, getMessage(request, "annexos.admin.missatge.no.trobat"));
+                return "redirect:../../annexosAdmin";
+            }
+            RegistreAnnexDto annex = annexos.get(0);
+            if (ValidacioFirmaEnum.FIRMA_VALIDA.equals(annex.getValidacioFirmaEstat()) || ValidacioFirmaEnum.SENSE_FIRMES.equals(annex.getValidacioFirmaEstat())) {
+                MissatgesHelper.warning(request, getMessage(request, "annexos.admin.missatge.ja.validat", new Object[]{annex.getTitol()}));
+            } else {
+                ValidacioFirmaEnum resultat = registreService.validarFirmes(entitatActual.getId(), annex.getRegistreId(), id);
+                if (ValidacioFirmaEnum.FIRMA_VALIDA.equals(resultat) || ValidacioFirmaEnum.SENSE_FIRMES.equals(resultat)) {
+                    registreService.custodiarAnnex(entitatActual.getId(), annex.getRegistreId(), id);
+                    MissatgesHelper.success(request, getMessage(request, "annexos.admin.missatge.validat.i.custodiat", new Object[]{annex.getTitol()}));
+                } else {
+                    MissatgesHelper.error(request, getMessage(request, "annexos.admin.missatge.error.validacio", new Object[]{annex.getTitol(), resultat.name()}));
+                }
+            }
+        } catch (Exception e) {
+            logger.error("Error validant firmes de l'annex individual amb id " + id, e);
+            MissatgesHelper.error(request, getMessage(request, "annexos.admin.missatge.error.validacio.generic"));
+        }
+        return "redirect:../../annexosAdmin";
+    }
+
 	/** Mèdode per reprocessar una anotacions de registre via ajax des del llistat d'anotacions
 	 * de l'administrador.
 	 * @param request

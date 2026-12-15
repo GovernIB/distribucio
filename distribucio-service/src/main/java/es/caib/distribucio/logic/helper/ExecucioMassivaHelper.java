@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import javax.mail.MessagingException;
-
+import es.caib.distribucio.logic.intf.registre.ValidacioFirmaEnum;
+import es.caib.distribucio.persist.repository.*;
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,10 +52,6 @@ import es.caib.distribucio.persist.entity.ExecucioMassivaContingutEntity;
 import es.caib.distribucio.persist.entity.ExecucioMassivaEntity;
 import es.caib.distribucio.persist.entity.RegistreAnnexEntity;
 import es.caib.distribucio.persist.entity.RegistreEntity;
-import es.caib.distribucio.persist.repository.EntitatRepository;
-import es.caib.distribucio.persist.repository.ExecucioMassivaContingutRepository;
-import es.caib.distribucio.persist.repository.ExecucioMassivaRepository;
-import es.caib.distribucio.persist.repository.RegistreRepository;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -86,6 +82,8 @@ public class ExecucioMassivaHelper {
     private RegistreHelper registreHelper;
     @Autowired
     private EntitatRepository entitatRepository;
+    @Autowired
+    private RegistreAnnexRepository registreAnnexRepository;
     @Autowired
     private ConfigHelper configHelper;
     @Autowired
@@ -418,6 +416,31 @@ public class ExecucioMassivaHelper {
 		}
 	}
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public String validarFirmesNewTransaction(Long annexId) {
+        RegistreAnnexEntity annex = registreAnnexRepository.findById(annexId).orElse(null);
+        if (annex == null) {
+            return "Annex no trobat";
+        }
+        if (ValidacioFirmaEnum.FIRMA_VALIDA.equals(annex.getValidacioFirmaEstat()) ||
+            ValidacioFirmaEnum.SENSE_FIRMES.equals(annex.getValidacioFirmaEstat())) {
+            return "Ignorat (ja validat)";
+        }
+        try {
+            ValidacioFirmaEnum resultat = registreHelper.validaFirmes(annex, null);
+            if (ValidacioFirmaEnum.FIRMA_VALIDA.equals(resultat) ||
+                    ValidacioFirmaEnum.SENSE_FIRMES.equals(resultat)) {
+                registreHelper.custodiarAnnex(annexId);
+                return "Validat i custodiat correctament";
+            } else if (ValidacioFirmaEnum.FIRMA_INVALIDA.equals(resultat)) {
+                return "Firma invàlida: " + annex.getValidacioFirmaError();
+            } else {
+                return "Error validant: " + annex.getValidacioFirmaError();
+            }
+        } catch (Exception e) {
+            return "Error: " + e.getMessage();
+        }
+    }
     
     /** Descarrega tots els annexos d'una anotació i els afegeix en el zip temporal de l'execució massiva. */
 //    @Transactional(propagation = Propagation.REQUIRES_NEW)

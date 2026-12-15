@@ -65,7 +65,10 @@ public interface RegistreAnnexRepository extends JpaRepository<RegistreAnnexEnti
 		       " )) and " +
 		       " (:esNullTitol = true or lower(ra.titol) like lower('%'||:titol||'%')) and " +
 		       " (:esNullFitxerNom = true or lower(ra.fitxerNom) like lower('%'||:fitxerNom||'%')) and " +
-		       " (:esNullFitxerTipusMime = true or lower(ra.fitxerTipusMime) like lower('%'||:fitxerTipusMime||'%')) ")
+		       " (:esNullFitxerTipusMime = true or lower(ra.fitxerTipusMime) like lower('%'||:fitxerTipusMime||'%')) and " +
+		       " (:esNullFirmaValidada = true or " +
+		       "    (:firmaValidada = 'SI' and (ra.validacioFirmaEstat = 'FIRMA_VALIDA' or ra.validacioFirmaEstat = 'SENSE_FIRMES')) or " +
+		       "    (:firmaValidada = 'NO' and (ra.validacioFirmaEstat != 'FIRMA_VALIDA' and ra.validacioFirmaEstat != 'SENSE_FIRMES')) ) ")
 		public Page<RegistreAnnexEntity> findByFiltrePaginat(
 		        @Param("entitat") EntitatEntity entitat,
 		        @Param("esNullNumero") boolean esNullNumero,
@@ -90,6 +93,8 @@ public interface RegistreAnnexRepository extends JpaRepository<RegistreAnnexEnti
 		        @Param("fitxerNom") String fitxerNom,
 		        @Param("esNullFitxerTipusMime") boolean esNullFitxerTipusMime,
 		        @Param("fitxerTipusMime") String fitxerTipusMime,
+                @Param("esNullFirmaValidada") boolean esNullFirmaValidada,
+                @Param("firmaValidada") String firmaValidada,
 		        Pageable pageable);
 	
 	@Query(	"Select ra.id from"
@@ -107,8 +112,10 @@ public interface RegistreAnnexRepository extends JpaRepository<RegistreAnnexEnti
 			+ " (:esNullTipusFirma = true or (raf is not null and raf.tipus = :tipusFirma)) and "
 			+ " (:esNullTitol = true or lower(ra.titol) like lower('%'||:titol||'%')) and "
 			+ " (:esNullFitxerNom = true or lower(ra.fitxerNom) like lower('%'||:fitxerNom||'%')) and "
-			+ " (:esNullFitxerTipusMime = true or lower(ra.fitxerTipusMime) like lower('%'||:fitxerTipusMime||'%')) "
-			+ "")
+			+ " (:esNullFitxerTipusMime = true or lower(ra.fitxerTipusMime) like lower('%'||:fitxerTipusMime||'%')) and "
+            + " (:esNullFirmaValidada = true or "
+            + "    (:firmaValidada = 'SI' and (ra.validacioFirmaEstat = 'FIRMA_VALIDA' or ra.validacioFirmaEstat = 'SENSE_FIRMES')) or "
+            + "    (:firmaValidada = 'NO' and (ra.validacioFirmaEstat != 'FIRMA_VALIDA' and ra.validacioFirmaEstat != 'SENSE_FIRMES')) ) ")
 	public List<Long> findIdsByFiltre(
 			@Param("entitat") EntitatEntity entitat,
 			@Param("esNullNumero") boolean esNullNumero,
@@ -132,7 +139,9 @@ public interface RegistreAnnexRepository extends JpaRepository<RegistreAnnexEnti
 			@Param("esNullFitxerNom") boolean esNullFitxerNom,
 			@Param("fitxerNom") String fitxerNom,
 			@Param("esNullFitxerTipusMime") boolean esNullFitxerTipusMime,
-			@Param("fitxerTipusMime") String fitxerTipusMime);
+			@Param("fitxerTipusMime") String fitxerTipusMime,
+            @Param("esNullFirmaValidada") boolean esNullFirmaValidada,
+            @Param("firmaValidada") String firmaValidada);
 	
 	@Query("Select ra.titol from RegistreAnnexEntity ra where ra.registre = :registre")
 	public List<String> findTitolByRegistre(@Param("registre") RegistreEntity registre);

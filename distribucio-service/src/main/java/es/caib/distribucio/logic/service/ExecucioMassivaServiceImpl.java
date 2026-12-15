@@ -279,6 +279,10 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 
 									emc.updateMissatge(missatge);
 									break;
+                                case VALIDAR_FIRMES:
+                                    missatge = execucioMassivaHelper.validarFirmesNewTransaction(emc.getElementId());
+                                    emc.updateMissatge(missatge);
+                                    break;
 								default:
 									break;
 								}

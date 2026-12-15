@@ -9,6 +9,7 @@ import {useRegistreDetail} from '../registre/detail/useRegistreDetail';
 import { icons } from '../../util/icons';
 
 const ACTION_GUARDAR_DEFINITIU = 'GUARDAR_DEFINITIU';
+const ACTION_VALIDAR_FIRMES = 'VALIDAR_FIRMES';
 const ACTION_COMPROVAR_PENDENTS = 'COMPROVAR_PENDENTS';
 export const REPORT_DESCARREGAR_ORIGINAL = 'DESCARREGAR_ORIGINAL';
 export const REPORT_DESCARREGAR_IMPRIMIBLE = 'DESCARREGAR_IMPRIMIBLE';
@@ -73,6 +74,22 @@ export const useAnnexAccions = (
                 temporalMessageShow(t('page.annex.accio.error'), error?.description ?? error?.message, 'error')
             );
     };
+    const validarFirmes = (id: any) => {
+        artifactAction(id, { code: ACTION_VALIDAR_FIRMES })
+            .then((result: any) => {
+                refresh?.();
+                (result.missatges ?? []).forEach((m: any) =>
+                    temporalMessageShow(
+                        null,
+                        t(`page.annex.accio.validarFirmes.${m.key}`),
+                        m.severitat
+                    )
+                );
+            })
+            .catch((error: any) =>
+                temporalMessageShow(t('page.annex.accio.error'), error?.description ?? error?.message, 'error')
+            );
+    };
 
     const actions: AccionsFila = [
         {
@@ -115,6 +132,13 @@ export const useAnnexAccions = (
             showInMenu: true,
             hidden: (row: any) => !isAdmin || row?.arxiuEstat === 'DEFINITIU',
             onClick: (id: any) => guardarDefinitiu(id),
+        },
+        {
+            label: t('page.annex.accio.validarFirmes.label'),
+            icon: icons.validaFirma,
+            showInMenu: true,
+            hidden: (row: any) => !isAdmin || row?.validacioFirmaEstat === 'FIRMA_VALIDA' || row?.validacioFirmaEstat === 'SENSE_FIRMES',
+            onClick: (id: any) => validarFirmes(id),
         },
     ];
 
@@ -180,6 +204,46 @@ export const useAnnexMassiveActions = (): { actions: MassiveActionProps[]; compo
             );
     };
 
+    const validarFirmesMassiu = (ids: any[]) => {
+    if (!ids?.length) {
+        return;
+    }
+    execucioMassivaAction(undefined, { code: ACTION_COMPROVAR_PENDENTS, data: { elementIds: ids } })
+        .then((elementsPendents: any) => {
+            if (elementsPendents?.length) {
+                temporalMessageShow(
+                    null,
+                    t('page.annex.accio.validarFirmesMultiple.duplicat', {
+                        elements: elementsPendents.join(', '),
+                    }),
+                    'warning'
+                );
+                return;
+            }
+            return Promise.all(ids.map((id) => getAnnex(id)))
+                .then((annexos: any[]) =>
+                    crearExecucio({ data: { tipus: 'VALIDAR_FIRMES' } }).then((execucio: any) =>
+                        Promise.all(
+                            annexos.map((annex) =>
+                                crearContingut({
+                                    data: {
+                                        elementId: annex.id,
+                                        elementNom: annex.fitxerNom,
+                                        elementTipus: 'ANNEX',
+                                        execucioMassiva: { id: execucio.id },
+                                    },
+                                })
+                            )
+                        )
+                    )
+                )
+                .then(() => handleExecucioMassiva());
+        })
+        .catch((error: any) =>
+            temporalMessageShow(t('page.annex.accio.error'), error?.description ?? error?.message, 'error')
+        );
+};
+
     const actions: MassiveActionProps[] = [
         {
             label: t('page.annex.accio.guardarDefinitiuMultiple.label'),
@@ -187,6 +251,13 @@ export const useAnnexMassiveActions = (): { actions: MassiveActionProps[]; compo
             showInMenu: true,
             hidden: !isAdmin,
             onClick: custodiarMassiu,
+        },
+        {
+            label: t('page.annex.accio.validarFirmesMultiple.label'),
+            icon: icons.validaFirma,
+            showInMenu: true,
+            hidden: !isAdmin,
+            onClick: validarFirmesMassiu,
         },
     ];
 

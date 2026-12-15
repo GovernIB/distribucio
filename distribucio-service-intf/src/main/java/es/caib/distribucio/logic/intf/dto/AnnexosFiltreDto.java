@@ -29,6 +29,7 @@ public class AnnexosFiltreDto implements Serializable {
 	private Date dataRecepcioInici;
 	private Date dataRecepcioFi;
 	private Integer numeroCopia;
+    private AnnexFiltreFirmaValidadaEnumDto firmaValidada;
 
     private Float midaMinima;
     private Float midaMaxima;

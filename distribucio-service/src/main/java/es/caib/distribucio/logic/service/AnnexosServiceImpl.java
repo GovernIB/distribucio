@@ -119,6 +119,8 @@ public class AnnexosServiceImpl implements AnnexosService {
 				filtre.getFitxerNom(),
 				!(filtre.getFitxerTipusMime()!=null &&  !filtre.getFitxerTipusMime().isEmpty()),
 				filtre.getFitxerTipusMime(),
+                filtre.getFirmaValidada() == null,
+                filtre.getFirmaValidada() == null ? null : filtre.getFirmaValidada().name(),
 				paginacioHelper.toSpringDataPageable(paginacioParams, mapeigOrdenacio));
 		
 		return paginacioHelper.toPaginaDto(
@@ -183,7 +185,9 @@ public class AnnexosServiceImpl implements AnnexosService {
 				!(filtre.getFitxerNom()!=null &&  !filtre.getFitxerNom().isEmpty()),
 				filtre.getFitxerNom(),
 				!(filtre.getFitxerTipusMime()!=null &&  !filtre.getFitxerTipusMime().isEmpty()),
-				filtre.getFitxerTipusMime());
+				filtre.getFitxerTipusMime(),
+                filtre.getFirmaValidada() == null,
+                filtre.getFirmaValidada() == null ? null : filtre.getFirmaValidada().name());
 		
 		
 		return ids;

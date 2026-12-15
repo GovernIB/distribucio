@@ -99,6 +99,7 @@ pageContext.setAttribute(
                 if (mm < 10) { mm = '0' + mm; }
                 if (dd < 10) { dd = '0' + dd; }
                 $('#dataRecepcioInici').val( dd + '/' + mm + '/' + yyyy).trigger('change');
+				$('#firmaValidada').val(null).trigger('change');
 
 		        $form[0].submit();
 		    });
@@ -270,8 +271,11 @@ pageContext.setAttribute(
             <div class="col-md-3">
                 <dis:inputNumber name="midaMaxima" separadorDecimal="." nombreDecimals="2" inline="true" placeholderKey="annex.admin.filtre.mida.maxima"/>
             </div>
+			<div class="col-md-2">
+				<dis:inputSelect name="firmaValidada" netejar="true" optionEnum="AnnexFiltreFirmaValidadaEnumDto" placeholderKey="annex.admin.filtre.firma.validada" emptyOption="true" inline="true"/>
+			</div>
 
-            <div class="col-md-4"></div>
+            <div class="col-md-2"></div>
 
 			<div class="col-md-2 d-flex justify-content-end">
 			    <button id="netejarFiltre" type="button" class="btn btn-default">
@@ -297,7 +301,11 @@ pageContext.setAttribute(
 						<li><a href="massiva/guardarDefinitiu" data-toggle="modal" data-maximized="true">
 							<span class="fa fa-pencil-square"></span>
 							<spring:message code="annexos.admin.boto.guardar.definitiu.multiple"/>
-						</a></li>	
+						</a></li>
+						<li><a href="massiva/validarFirmes" data-toggle="modal" data-maximized="true">
+							<span class="fa fa-check-square"></span>
+							<spring:message code="annexos.admin.boto.validar.firmes.multiple"/>
+						</a></li>
 					</c:if>							
 				</ul>
 			</div>
@@ -389,6 +397,9 @@ pageContext.setAttribute(
 									{{/if}}
 								{{/if}}		
 
+								{{if validacioFirmaEstat != 'FIRMA_VALIDA' && validacioFirmaEstat != 'SENSE_FIRMES'}}
+									<li><a href="annexosAdmin/{{:id}}/validarFirmes"><span class="fa fa-check-square"></span>&nbsp;&nbsp;<spring:message code="annexos.admin.boto.validar.firmes"/></a></li>
+								{{/if}}
 								{{if arxiuEstat!='DEFINITIU'}}
 									<li><a href="annexosAdmin/{{:id}}/guardarDefinitiu"><span class="fa fa-pencil-square"></span>&nbsp;&nbsp;<spring:message code="annexos.admin.boto.guardar.definitiu"/></a></li>								
 								{{/if}}

@@ -431,10 +431,15 @@ const translationCa = {
                     duplicat: 'Ja existeix una execució massiva pendent dels elements seleccionats: {{elements}}',
                 },
                 validarFirmes: {
+                    label: "Validar firmes",
                     valides: "Les firmes de l'annex són vàlides",
                     noValides: 'Les firmes no són vàlides',
                     errorValidant: "Les firmes no s'han pogut validar",
                     custodiat: 'Annex custodiat correctament',
+                },
+                validarFirmesMultiple: {
+                    label: 'Validar firmes',
+                    duplicat: 'Els següents annexos ja tenen una execució massiva en curs: {{elements}}',
                 },
                 error: "No s'ha pogut executar l'acció",
             },
