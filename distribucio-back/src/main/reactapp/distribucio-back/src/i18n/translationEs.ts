@@ -33,6 +33,7 @@ const translationEs = {
         },
         actions: "Acciones",
         download: "Descarga",
+        leyenda: "Leyenda",
     },
     app: {
         loading: 'Iniciando DISTRIBUCIO',
@@ -1107,6 +1108,11 @@ const translationEs = {
                     createdDate: "Fecha de puesta en buzón",
                     createdBy: "Procesada por",
                 },
+                leyenda: {
+                    PER_TRAMITAR: "Por tramitar",
+                    PER_CONEIXEMENT: "Para conocimiento",
+                    ANOTACIO_REACTIVADA: "Anotación reactivada",
+                }
             },
             estat: {
                 regla: "La anotación está pendiente de una regla sin regla, es necesario reprocesarla",

@@ -33,6 +33,7 @@ const translationCa = {
         },
         actions: "Accions",
         download: "Descarrega",
+        llegenda: "Llegenda",
     },
     app: {
         loading: 'Iniciant DISTRIBUCIO',
@@ -1107,6 +1108,11 @@ const translationCa = {
                     createdDate: "Data posada en bústia",
                     createdBy: "Processada per",
                 },
+                llegenda: {
+                    PER_TRAMITAR: "Per tramitar",
+                    PER_CONEIXEMENT: "Per coneixement",
+                    ANOTACIO_REACTIVADA: "Anotació reactivada",
+                }
             },
             estat: {
                 regla: "L'anotació està pendent de regla sense regla, cal reprocessar-la",

@@ -76,6 +76,7 @@ public class ConfigResource extends BaseResource<String> {
     private Date lastModifiedDate;
 
     @Transient private String alternativeValue;
+    @Transient private Integer configuratsPerEntitatNum;
 
     @Transient
     public String getId() {

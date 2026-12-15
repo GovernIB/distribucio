@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import React from "react";
 import Typography from "@mui/material/Typography";
 import { usePropietatsDialog } from "./PropietatsDialog";
-import {Box, Grid, Icon, IconButton, ListItemButton} from "@mui/material";
+import {Badge, Box, Grid, Icon, IconButton, ListItemButton} from "@mui/material";
 import {FormField, MuiForm, useFormContext} from "reactlib";
 import ListItem from "@mui/material/ListItem";
 import { icons } from '../../util/icons';
@@ -64,7 +64,8 @@ export const getFieldFromItem = (item:any, t: TranslateFn) => {
                 .map((v: string) => [v, configTypeValueLabel(t, item.type.id, v)])
         )
         : undefined;
-    const value = (item.value != null && !item.jbossProperty) ?item.value :item.alternativeValue
+    let value = (item.value != null && !item.jbossProperty) ?item.value :item.alternativeValue
+    value = (item.type.id == 'BOOL' && typeof value == 'string') ?value == "true" :value
 
     return {
         label: item.description,
@@ -99,7 +100,7 @@ const PropsListItem: React.FC<any> = ({ highlight }:any) => {
         <FormField
             field={field}
             name={'value'}
-            value={(item.type.id == 'BOOL') ?field.value == "true" :field.value}
+            value={field.value}
             inline
             decimalScale={decimalScale}
             readOnly={readOnly}
@@ -145,7 +146,9 @@ const PropsListItem: React.FC<any> = ({ highlight }:any) => {
                              </IconButton>}
                          {(item?.configurable && !item?.entitatCodi) &&
                              <IconButton size="small" onClick={() => handleOpen(item.id, item)} >
-                                 <Icon sx={{m:0}} fontSize="small">{icons.configuracio}</Icon>
+                                 <Badge color={'success'} badgeContent={item.configuratsPerEntitatNum}>
+                                    <Icon sx={{m:0}} fontSize="small">{icons.configuracio}</Icon>
+                                 </Badge>
                              </IconButton>}
                     </>)}
                 </Box>
@@ -170,7 +173,7 @@ export const PropietatsForm = ({id, highlight}:any) => {
             {/* <div> i no <li>: el MuiForm s'interposa entre la llista i l'element, i un <li> fora
                 d'un <ul> és una llista mal construïda per a l'OAW (1.3) */}
             <ListItem component="div" disablePadding>
-                <ListItemButton disableRipple>
+                <ListItemButton disableRipple sx={{ userSelect: 'text' }}>
                     <PropsListItem highlight={highlight}/>
                 </ListItemButton>
             </ListItem>

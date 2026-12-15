@@ -9,6 +9,7 @@ import es.caib.distribucio.logic.intf.model.ConfigResource;
 import es.caib.distribucio.logic.intf.resourceservice.ConfigResourceService;
 import es.caib.distribucio.logic.intf.util.Utils;
 import es.caib.distribucio.persist.resourceentity.ConfigResourceEntity;
+import es.caib.distribucio.persist.resourcerepository.ConfigResourceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class ConfigResourceServiceImpl extends BaseMutableResourceService<Config
 
     private final ConfigHelper configHelper;
     private final SegonPlaConfig schedulingConfig;
+    private final ConfigResourceRepository configResourceRepository;
 
     @PostConstruct
     public void init() {
@@ -46,6 +48,14 @@ public class ConfigResourceServiceImpl extends BaseMutableResourceService<Config
             resource.setValue(null);
         if ("CREDENTIALS".equals(resource.getType().getId()) && resource.getValue() != null) {
             resource.setValue( "********" );
+        }
+
+        if (resource.isConfigurable() && resource.getEntitatCodi() == null) {
+            resource.setConfiguratsPerEntitatNum(
+                    configResourceRepository.countByKey(
+                            resource.getKey().replace("es.caib.distribucio", "")
+                    )
+            );
         }
     }
 

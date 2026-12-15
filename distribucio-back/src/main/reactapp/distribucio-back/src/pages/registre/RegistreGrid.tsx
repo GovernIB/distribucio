@@ -18,6 +18,8 @@ import IconButton from '@mui/material/IconButton';
 import { useConfig } from '../../components/ConfigProvider.tsx';
 import useProcesEstatLegend from '../../components/ProcesEstatLegend.tsx';
 import {ROLE_USER, useDistribucioContext} from "../../components/DistribucioContext.ts";
+import {useNumAnotacio} from "../../components/NumAnotacio.tsx";
+import {Leyenda, LeyendaItem} from "../../components/Leyenda.tsx";
 
 const RegistreAvisos = ({ entity }: any) => {
     const { t } = useTranslation();
@@ -225,6 +227,8 @@ export const RegistreGrid = () => {
     const isPermesAssignarAnotacions = getByName('es.caib.distribucio.assignar.anotacions');
     const isEnviarConeixementActiu = getByNameAndEntity('es.caib.distribucio.contingut.enviar.coneixement', currentEntitat?.codi);
 
+    const mostrarLlegenda = (currentRole == ROLE_USER && isEnviarConeixementActiu);
+
     const additionalColumns: any[] = [
         ...columns(t, handleOpen),
         ...(isPermesAssignarAnotacions ? [{ field: 'agafatPer', flex: 2,
@@ -232,8 +236,11 @@ export const RegistreGrid = () => {
         commentsColumn,
     ];
 
+    const { refresh: refreshNumAnotacions } = useNumAnotacio()
+
     const refresh = () => {
         apiRef.current?.refresh();
+        refreshNumAnotacions()
     };
 
     const { handleOpen: handleDetail, dialog: dialogDetail } = useRegistreDetail({
@@ -278,6 +285,12 @@ export const RegistreGrid = () => {
         [actions]
     );
 
+    const items: LeyendaItem[] = [
+        { color: '#F5A623', label: t('page.registre.grid.llegenda.PER_TRAMITAR') },
+        { color: '#29B6F6', label: t('page.registre.grid.llegenda.PER_CONEIXEMENT') },
+        { color: '#9E9E9E', label: t('page.registre.grid.llegenda.ANOTACIO_REACTIVADA') },
+    ];
+
     return (
         <GridPage>
             <ScreenFrame icon={icons.anotacio} title={t('page.registre.title')}>
@@ -307,8 +320,10 @@ export const RegistreGrid = () => {
                             handleDetail(params?.row?.id, params?.row);
                         }}
                         rowProps={(row: any) => {
-                            const color = row?.darrerMovimentResource?.perConeixement ?'#5bc0de' :'#ff9c59';
-                            return (currentRole == ROLE_USER && isEnviarConeixementActiu)
+                            const color = row?.reactivat ?'#c3c2c1'
+                                :row?.darrerMovimentResource?.perConeixement ?'#5bc0de'
+                                    :'#ff9c59';
+                            return (mostrarLlegenda)
                                 ? {
                                     'box-shadow': `${color} -6px 0px 0px`,
                                     'border-left': `6px solid ${color}`,
@@ -327,6 +342,9 @@ export const RegistreGrid = () => {
                         rowHideUpdateButton
                         rowHideDeleteButton
                     />
+                    <Load value={mostrarLlegenda} noEffect>
+                        <Leyenda items={items} />
+                    </Load>
                 </Load>
                 {dialogComponent}
                 {components}

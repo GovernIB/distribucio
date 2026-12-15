@@ -155,6 +155,7 @@ export const usePropietatsDialog = () => {
                     paginationActive
                     rowAdditionalActions={actions}
 
+                    toolbarHide
                     toolbarHideCreate
                     rowHideUpdateButton
                     rowHideDeleteButton
