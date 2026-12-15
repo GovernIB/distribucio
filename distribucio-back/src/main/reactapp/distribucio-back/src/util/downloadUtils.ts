@@ -1,6 +1,7 @@
 export const iniciaDescarga = (url:string, fileName:string) => {
     const link = document.createElement('a');
     link.href = url;
+    link.target = '_blank';
     link.download = fileName;
     document.body.appendChild(link);
     link.click();

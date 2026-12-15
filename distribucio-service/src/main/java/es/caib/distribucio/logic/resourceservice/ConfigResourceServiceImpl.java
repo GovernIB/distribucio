@@ -53,7 +53,7 @@ public class ConfigResourceServiceImpl extends BaseMutableResourceService<Config
         if (resource.isConfigurable() && resource.getEntitatCodi() == null) {
             resource.setConfiguratsPerEntitatNum(
                     configResourceRepository.countByKey(
-                            resource.getKey().replace("es.caib.distribucio", "")
+                            resource.getKey().replace("es.caib.distribucio", "%")
                     )
             );
         }
