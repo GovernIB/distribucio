@@ -1300,14 +1300,12 @@ public class RegistreHelper {
 		try {
 			final Timer timearxiuDocumentConsultar = metricRegistry.timer(MetricRegistry.name(RegistreServiceImpl.class, "getAnnexosAmbArxiu.arxiuDocumentConsultar"));
 			Timer.Context contexarxiuDocumentConsultar = timearxiuDocumentConsultar.time();
-            long t0 = System.currentTimeMillis();
 			Document document = pluginHelper.arxiuDocumentConsultar(
 					annexEntity.getFitxerArxiuUuid(), 
 					null, 
 					true,
 					registre.getNumero());
 			contexarxiuDocumentConsultar.stop();
-            TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 
 			// set fitxer size if unset
 			if (annexEntity.getFitxerTamany() <= 0 && document.getContingut() != null) {
@@ -2452,13 +2450,11 @@ public class RegistreHelper {
 		
 		// Comprovar si l'annex està custodiat i si està com a definitiu
 		if (annex.getFitxerArxiuUuid() != null) {
-            long t0 = System.currentTimeMillis();
 			Document annexArxiu = pluginHelper.arxiuDocumentConsultar(
 					annex.getFitxerArxiuUuid(), 
 					null, 
 					false, 
 					registre.getNumero());
-			TempsAccioCollector.add(TempsAccioCollector.Seccio.DESAT, System.currentTimeMillis() - t0);
 			isAnnexDefinitiuInArxiu = DocumentEstat.DEFINITIU.equals(annexArxiu.getEstat());
 			if (isAnnexDefinitiuInArxiu && annex.getFirmaCsv() == null) {
 				annex.updateFirmaCsv(annexArxiu.getDocumentMetadades().getCsv());
