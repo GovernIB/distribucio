@@ -9,10 +9,10 @@ import { EntradaHistograma, formatHora, msASegons } from './pendentsArxiuUtils';
 const COLOR_PENDENTS = '#4db8ff';
 const COLOR_PROCESSATS = '#79d279';
 const COLOR_ERRORS = '#ff4d4d';
-const COLOR_TEMPS_MITJA = '#ecc6d9';
-const COLOR_TEMPS_MITJA_FIRMA = '#c6eccf';
-const COLOR_TEMPS_MITJA_VALIDACIO = '#c6d9ec';
-const COLOR_TEMPS_MITJA_DESAR = '#ecc6ec';
+const COLOR_TEMPS_MITJA = '#808080';
+const COLOR_TEMPS_MITJA_FIRMA = '#B8D9F2';
+const COLOR_TEMPS_MITJA_VALIDACIO = '#F4B183';
+const COLOR_TEMPS_MITJA_DESAR = '#E8A6C5';
 
 type PendentsArxiuGraficProps = {
     entrades?: EntradaHistograma[];
