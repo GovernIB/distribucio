@@ -48,7 +48,7 @@ export const useAuthButtonContext = () => {
 };
 
 const UserAvatar: React.FC<any> = (props: any) => {
-    const { currentUserName } = props;
+    const { currentUserName, ...other } = props;
     const { getTokenParsed } = useAuthContext();
     const [tokenParsed, setTokenParsed] = React.useState<any>();
     const userName = currentUserName ?? tokenParsed?.name;
@@ -60,7 +60,7 @@ const UserAvatar: React.FC<any> = (props: any) => {
     } else if (userName) {
         return <TextAvatar text={userName} />;
     } else {
-        return <Icon {...props}>account_circle</Icon>;
+        return <Icon {...other}>account_circle</Icon>;
     }
 };
 

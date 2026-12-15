@@ -216,10 +216,13 @@ export const useRegistreActions = (refresh?: (code?:string) => void) => {
 
     const actions:any[] = [
         {
-            label: t('page.contingut.accio.historial.label'),
-            icon: icons.llista,
+            label: t('page.registre.accio.classifica.label'),
+            icon: icons.bustia,
+            action: 'CLASSIFICAR',
             showInMenu: true,
-            onClick: handleHistoric,
+            onClick: (id:any) => handleClassificar([id], false),
+            disabled: (row:any) => row.procesEstat == 'ARXIU_PENDENT',
+            hidden: (row:any) => !row.potModificar,
         },
         {
             label: t('page.alerta.label'),
@@ -230,24 +233,10 @@ export const useRegistreActions = (refresh?: (code?:string) => void) => {
         },
         {
             label: <Divider sx={{width: '100%'}} color={"none"}/>,
-            showInMenu: true,
-            disabled: true,
-        },
-        {
-            label: t('page.registre.accio.classifica.label'),
-            icon: icons.bustia,
-            action: 'CLASSIFICAR',
-            showInMenu: true,
-            onClick: (id:any) => handleClassificar([id], false),
-            disabled: (row:any) => row.procesEstat == 'ARXIU_PENDENT',
-            hidden: (row:any) => !row.potModificar,
-        },
-        {
-            label: <Divider sx={{width: '100%'}} color={"none"}/>,
             action: 'CLASSIFICAR',
             showInMenu: true,
             disabled: true,
-            hidden: (row:any) => !row.potModificar,
+            hidden: (row:any) => !row.potModificar && !row.alerta,
         },
         {
             label: t('page.registre.accio.email.label'),
@@ -313,6 +302,17 @@ export const useRegistreActions = (refresh?: (code?:string) => void) => {
             report: 'DESCARREGAR_DOC',
             showInMenu: true,
             onClick: (id:any) => descarregarDoc(id, true),
+        },
+        {
+            label: <Divider sx={{width: '100%'}} color={"none"}/>,
+            showInMenu: true,
+            disabled: true,
+        },
+        {
+            label: t('page.contingut.accio.historial.label'),
+            icon: icons.llista,
+            showInMenu: true,
+            onClick: handleHistoric,
         },
         {
             label: <Divider sx={{width: '100%'}} color={"none"}/>,

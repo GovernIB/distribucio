@@ -17,7 +17,6 @@ import Load from '../../components/Load.tsx';
 import IconButton from '@mui/material/IconButton';
 import { useConfig } from '../../components/ConfigProvider.tsx';
 import useProcesEstatLegend from '../../components/ProcesEstatLegend.tsx';
-import {useNumAnotacio} from "../../components/NumAnotacio.tsx";
 import {ROLE_USER, useDistribucioContext} from "../../components/DistribucioContext.ts";
 
 const RegistreAvisos = ({ entity }: any) => {
@@ -233,11 +232,8 @@ export const RegistreGrid = () => {
         commentsColumn,
     ];
 
-    const { refresh: refreshNumAnotacions } = useNumAnotacio()
-
     const refresh = () => {
         apiRef.current?.refresh();
-        refreshNumAnotacions()
     };
 
     const { handleOpen: handleDetail, dialog: dialogDetail } = useRegistreDetail({
@@ -317,9 +313,7 @@ export const RegistreGrid = () => {
                                     'box-shadow': `${color} -6px 0px 0px`,
                                     'border-left': `6px solid ${color}`,
                                 }
-                                : {
-                                    'padding-left': '6px',
-                                };
+                                : {};
                         }}
                         rowAdditionalActions={additionalActions}
                         // reactlib crea la columna del menú d'accions amb 100px fixos i només hi va el

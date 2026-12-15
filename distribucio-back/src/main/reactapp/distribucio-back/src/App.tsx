@@ -12,7 +12,7 @@ import { UserPreferencesProvider, useUserPreferences } from './components/UserPr
 import { TemaProvider } from './components/TemaProvider';
 import { DistribucioProvider } from './components/DistribucioProvider';
 import { DistribucioAuthProvider } from './components/DistribucioAuthProvider';
-import {ROLE_USER, useDistribucioContext} from './components/DistribucioContext';
+import {useDistribucioContext} from './components/DistribucioContext';
 import { filtrarEntradesMenu, type MenuEntryAmbPantalla } from './util/pantalles';
 import { icons } from './util/icons';
 import {
@@ -27,7 +27,6 @@ import {
 import {SessionStorageProvider} from './components/SessionStorageContext';
 import TitolPagina from './components/TitolPagina';
 import {SnackbarProvider} from "notistack";
-import {useNumAnotacio} from "./components/NumAnotacio.tsx";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const envVars = {
@@ -65,8 +64,6 @@ const version = import.meta.env.VITE_APP_VERSION ?? '0.0.0';
 export const useMenuEntries = () => {
     const { t } = useTranslation();
     const { currentRole } = useDistribucioContext();
-    const isUser = currentRole == ROLE_USER
-    const { value: numAnotacions } = useNumAnotacio()
     const menuEntries: MenuEntryAmbPantalla[] = [
         {
             id: 'home',
@@ -81,11 +78,6 @@ export const useMenuEntries = () => {
             to: '/registre',
             icon: icons.anotacio,
             pantalla: 'registre',
-            badgeProps: {
-                color: 'primary',
-                badgeContent: (isUser && numAnotacions) ?numAnotacions :null,
-                max: 999,
-            }
         },
         {
             id: 'vistaMoviments',

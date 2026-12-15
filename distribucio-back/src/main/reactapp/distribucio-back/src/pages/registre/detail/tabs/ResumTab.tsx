@@ -1,7 +1,6 @@
 import { useBaseAppContext } from 'reactlib';
 import { Box, Button, Grid, Icon, Typography } from '@mui/material';
 import { DetailCard, DetailExpandCard, DetailField } from '../../../../components/CardData.tsx';
-import { ROLE_ADMIN, ROLE_ADMIN_LECTURA, useDistribucioContext } from '../../../../components/DistribucioContext.ts';
 import { useActions } from '../RegistreActions.tsx';
 import { InteressatsGrid } from './InteressatsTab.tsx';
 import { AnnexGrid } from './AnnexosTab.tsx';
@@ -9,8 +8,6 @@ import { icons } from '../../../../util/icons';
 
 export const Resum = ({ entity }: any) => {
     const { t } = useBaseAppContext();
-    const { currentRole } = useDistribucioContext();
-    const isAdmin = currentRole == ROLE_ADMIN || currentRole == ROLE_ADMIN_LECTURA;
     const senseCodi = ['ARXIU_PENDENT', 'REGLA_PENDENT', 'BUSTIA_PENDENT', 'BUSTIA_PROCESSADA'].includes(
         entity.procesEstat
     );
@@ -22,7 +19,7 @@ export const Resum = ({ entity }: any) => {
             <DetailCard>
                 <DetailField
                     size={6}
-                    name={isAdmin ? 'identificador' : 'numero'}
+                    name={'numero'}
                     isObject
                     inline
                     formatterValue={(v: any) => (

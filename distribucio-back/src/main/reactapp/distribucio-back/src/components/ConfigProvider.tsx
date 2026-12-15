@@ -1,5 +1,4 @@
 import {useResourceApiService} from "reactlib";
-import {useState} from "react";
 import {useDistribucioContext} from "./DistribucioContext.ts";
 
 interface ConfigContextType {
@@ -30,14 +29,13 @@ const getValue = (item:any) => {
 }
 
 const perspectives = ['ALTERNATIVE_VALUE']
+let configCache = new Map()
 export const useConfig = () :ConfigContextType => {
     const {
         isReady: isConfigReady,
         getOne: apiGetOne,
     } = useResourceApiService('configResource');
     const {currentEntitat} = useDistribucioContext()
-
-    const [configCache, setConfigCache] = useState<Map<string, any>>(new Map());
 
     const getByName = (name: string): any | undefined => {
         if (configCache.has(name)) {
@@ -48,7 +46,7 @@ export const useConfig = () :ConfigContextType => {
             apiGetOne(name, {perspectives})
                 .then(response => {
                     const valor = getValue(response);
-                    setConfigCache(prev => new Map(prev).set(name, valor));
+                    configCache = new Map(configCache).set(name, valor);
                 });
         }
 
