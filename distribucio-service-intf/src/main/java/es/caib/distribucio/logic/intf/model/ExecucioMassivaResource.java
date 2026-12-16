@@ -80,8 +80,8 @@ public class ExecucioMassivaResource extends BaseAuditableResource<Long> {
     @Getter
     @Setter
     public static class FormFilter implements Serializable {
-//        private ResourceReference<UsuariResource, String> usuari;
-        private String usuari;
+        private ResourceReference<UsuariResource, String> usuari;
+//        private String usuari;
         private ExecucioMassivaTipusDto tipus;
     }
 

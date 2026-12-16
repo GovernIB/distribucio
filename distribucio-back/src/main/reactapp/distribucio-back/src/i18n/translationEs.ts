@@ -1037,6 +1037,7 @@ const translationEs = {
         },
         massiva: {
             title: "Ejecuciones masivas globales",
+            usuari: "Ejecuciones masivas de {{nom}}",
             refresh: "Actualizar cada {{segons}}s.",
             accio: {
                 detail: {

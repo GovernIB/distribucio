@@ -131,6 +131,13 @@ public class ExecucioMassivaResourceServiceImpl extends BaseMutableResourceServi
         resource.setExec(total);
         resource.setErrors(errors);
         resource.setPercExec( this.getPercent((total - pendents), total) );
+
+        if (entity.getCreatedBy() != null) {
+            UsuariResourceEntity usuariResourceEntity = usuariResourceRepository.findById(entity.getCreatedBy()).orElse(null);
+            if (usuariResourceEntity != null) {
+                resource.setCreatedByFullName(usuariResourceEntity.getNom());
+            }
+        }
     }
 
     private class CanviEstatActionExecutor implements ActionExecutor<ExecucioMassivaResourceEntity, ExecucioMassivaAccioDto, Serializable> {

@@ -1037,6 +1037,7 @@ const translationCa = {
         },
         massiva: {
             title: "Execucions massives globals",
+            usuari: "Execucions massives de {{nom}}",
             refresh: "Refresca cada {{segons}}s.",
             accio: {
                 detail: {

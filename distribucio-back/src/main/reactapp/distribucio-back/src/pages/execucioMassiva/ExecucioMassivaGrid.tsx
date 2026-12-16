@@ -11,6 +11,7 @@ import ExecucioMassivaFilter from "./ExecucioMassivaFiltre.tsx";
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import {useExecucioMassivaActions} from "./detail/ExecucioMassivaActions.tsx";
 import {Theme} from "@mui/material/styles";
+import {ROLE_ADMIN, useDistribucioContext} from "../../components/DistribucioContext.ts";
 
 const useToogleInterval = (time:number, fn: () => void) => {
     const [isRunning, setIsRunning] = useState(false);
@@ -156,10 +157,12 @@ const EMGrid = ({ autoHeight = true }: { autoHeight?: boolean }) => {
 
 export const ExecucioMassivaGrid = () => {
     const { t } = useTranslation();
+    const { currentUser, currentRole } = useDistribucioContext();
+    const isUser = currentRole != ROLE_ADMIN
 
     return (<>
          <GridPage>
-             <ScreenFrame icon={icons.massiva} title={t('page.massiva.title')}>
+             <ScreenFrame icon={icons.massiva} title={isUser ?t('page.massiva.usuari', {nom: currentUser?.nom}) :t('page.massiva.title')}>
                 <EMGrid autoHeight={false}/>
              </ScreenFrame>
          </GridPage>
@@ -170,10 +173,12 @@ export const useExecucioMassivaGrid = () => {
     const { t } = useBaseAppContext();
     const apiRef = useMuiDataGridApiRef();
     const [dialogShow, dialogComponent] = useMuiContentDialog();
+    const { currentUser, currentRole } = useDistribucioContext();
+    const isUser = currentRole != ROLE_ADMIN
 
     const handleOpen = () => {
         dialogShow(
-            t('page.massiva.title'),
+            isUser ?t('page.massiva.usuari', {nom: currentUser?.nom}) :t('page.massiva.title'),
             <EMGrid/>,
             [],
             { maxWidth: 'xl', fullWidth: true }

@@ -17,7 +17,7 @@ const ExecucioMassivaFilterForm: React.FC = () => {
 
 const springFilterBuilder = (data: any) => {
     return builder.and(
-        builder.like('usuari.id', data?.usuari),
+        builder.eq('usuari.id', data?.usuari?.id),
         builder.eq('tipus', `'${data?.tipus}'`),
     );
 };
@@ -31,7 +31,10 @@ export const ExecucioMassivaFilter: React.FC<any> = (props) => {
             code="FILTER"
             springFilterBuilder={springFilterBuilder}
             defaultData={{
-                usuari: isUser ?currentUser.id :undefined,
+                usuari: isUser ? {
+                    id: currentUser.id,
+                    description: currentUser.nom,
+                } :undefined,
                 isUser
             }}
             sessionKey={null}

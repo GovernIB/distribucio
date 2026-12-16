@@ -82,7 +82,7 @@ const Comments = (props: any) => {
                 return (
                     <Grid key={comment?.id} sx={myComment ? myCommentProps : otherCommentProps}>
                         <Typography variant="subtitle2" color={myComment ? 'success.contrastText' : 'text.primary'}>
-                            {comment?.createdBy}
+                            {comment?.createdByFullName}
                         </Typography>
                         <Typography
                             variant="body2"

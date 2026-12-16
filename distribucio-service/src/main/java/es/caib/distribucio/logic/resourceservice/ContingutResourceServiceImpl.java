@@ -70,6 +70,13 @@ public class ContingutResourceServiceImpl
 			}
 		}
 
+		if (entity.getLastModifiedBy() != null) {
+			UsuariResourceEntity usuari = usuariResourceRepository.findById(entity.getLastModifiedBy()).orElse(null);
+			if (usuari != null && usuari.getNom() != null) {
+				resource.setLastModifiedByFullName(usuari.getNom());
+			}
+		}
+
 		resource.setPath(buildPath(entity));
 		resource.setAlerta(!entity.getAlertes().isEmpty());
 	}
