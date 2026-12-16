@@ -78,6 +78,7 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
     private final DominiService dominiService;
     private final ContingutLogResourceRepository contingutLogResourceRepository;
     private final VistaMovimentResourceRepository vistaMovimentResourceRepository;
+    private final UsuariResourceRepository usuariResourceRepository;
 
     @PostConstruct
     public void init() {
@@ -548,8 +549,15 @@ public class RegistreResourceServiceImpl extends BaseMutableResourceService<Regi
         @Override
         public void applySingle(String code, RegistreResourceEntity entity, RegistreResource resource) throws PerspectiveApplicationException {
             if (entity.getDarrerMoviment() != null) {
-                resource.setDarrerMovimentResource(
-                    contingutMovimentResourceService.getOne(entity.getDarrerMoviment().getId(), null));
+                ContingutMovimentResource darreMoviment = contingutMovimentResourceService.getOne(entity.getDarrerMoviment().getId(), null);
+
+                if (darreMoviment.getCreatedBy() != null) {
+                    UsuariResourceEntity usuari = usuariResourceRepository.findById(darreMoviment.getCreatedBy()).orElse(null);
+                    if (usuari != null && usuari.getNom() != null) {
+                        darreMoviment.setCreatedByFullName(usuari.getNom());
+                    }
+                }
+                resource.setDarrerMovimentResource(darreMoviment);
             }
         }
     }

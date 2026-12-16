@@ -17,7 +17,7 @@ const copiesColumns = (t: any, id: any, registreUrl: string) => [
     },
     { field: 'procesEstat', flex: 1 },
     {
-        field: 'darrerMovimentResource.createdBy',
+        field: 'darrerMovimentResource.createdByFullName',
         flex: 1,
         headerName: t('page.registre.grid.darrerMoviment.createdBy'),
         renderCell: (params: any) => <>{params.row.procesEstat == 'BUSTIA_PROCESSADA' && params.formattedValue}</>,
