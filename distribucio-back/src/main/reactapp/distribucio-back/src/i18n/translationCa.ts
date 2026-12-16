@@ -768,8 +768,7 @@ const translationCa = {
         unitatOrganitzativa: {
             grid: {
                 title: "Gestió d'unitats organitzatives",
-                dataSinc: "Data sincronització",
-                dataDarrerSinc: "Data darrera actualització",
+                dataDarrerSinc: "Data de la darrera sincronització",
             },
             accio: {
                 organigrama: {

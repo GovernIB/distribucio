@@ -111,7 +111,7 @@ const NodeGrup = (props: any) => {
     );
 };
 
-export const useSincronitzar = () => {
+export const useSincronitzar = (refresh?:() => void) => {
     const { t } = useTranslation();
 
     const {
@@ -146,6 +146,7 @@ export const useSincronitzar = () => {
                 temporalMessageShow(null, error?.message, 'error');
             })
             .finally(() => {
+                refresh?.()
                 handleClose()
             });
     }

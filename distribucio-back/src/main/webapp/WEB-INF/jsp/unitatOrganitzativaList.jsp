@@ -174,8 +174,8 @@
         <div style="display: flex; align-items: center; width: 100%;">
             <!-- Centro -->
             <div style="flex: 1; text-align: left;">
-                <strong><spring:message code="entitat.list.columna.fechaSincronizacion"/>: </strong>
-                <fmt:formatDate value="${unitatArrel.fechaSincronizacion}" pattern="dd/MM/yyyy HH:mm:ss"/>
+<%--                <strong><spring:message code="entitat.list.columna.fechaSincronizacion"/>: </strong>--%>
+<%--                <fmt:formatDate value="${unitatArrel.fechaSincronizacion}" pattern="dd/MM/yyyy HH:mm:ss"/>--%>
                 <br/>
                 <strong><spring:message code="entitat.list.columna.fechaActualizacion"/>: </strong>
                 <fmt:formatDate value="${unitatArrel.fechaActualizacion}" pattern="dd/MM/yyyy HH:mm:ss"/>
@@ -188,7 +188,7 @@
                 </a>
 
                 <c:if test="${isRolActualAdministrador}">
-                    <a href="<c:url value="/unitatOrganitzativa/synchronizeGet"/>" data-toggle="modal" class="btn btn-default">
+                    <a href="<c:url value="/unitatOrganitzativa/synchronizeGet"/>" data-toggle="modal" data-refreshPagina="true" data-refresh-pagina="true" class="btn btn-default">
                         <span class="fa fa-refresh"></span> <spring:message code="unitat.list.boto.synchronize"/>
                     </a>
                 </c:if>

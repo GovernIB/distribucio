@@ -1,6 +1,6 @@
 import StyledMuiGrid, {ToolbarButton} from "../../components/StyledMuiGrid.tsx";
 import {GridPage, MuiDataGridColDef} from "reactlib";
-import React from "react";
+import React, {useMemo} from "react";
 import ScreenFrame from '../../components/ScreenFrame';
 import { icons } from '../../util/icons';
 import {useTranslation} from "react-i18next";
@@ -27,8 +27,15 @@ export const UnitatOrganitzativaGrid = () => {
     const { currentEntitat, currentRole } = useDistribucioContext();
     const [springFilter, setSpringFilter] = React.useState<string>();
     const [namedQueries, setNamedQueries] = React.useState<string[]>([]);
+
+    const dataDarrerSinc = useMemo(() => formatDate(currentEntitat?.fechaActualizacion) || " - ", [currentEntitat])
+
+    const refresh = () => {
+        window.location.reload()
+    }
+
     const {handleOpen: handleOrgOpen, dialog: organigrama} = useUnitatOrganitzativaOrganigrama()
-    const {handleOpen: handleSinc, dialog: dialogSinc} = useSincronitzar()
+    const {handleOpen: handleSinc, dialog: dialogSinc} = useSincronitzar(refresh)
     return (
         <GridPage>
             <ScreenFrame icon={icons.unitatOrganitzativa} title={t('page.unitatOrganitzativa.grid.title')}>
@@ -43,8 +50,8 @@ export const UnitatOrganitzativaGrid = () => {
                         {
                             position: 2,
                             element: <Tooltip title={<>
-                                <strong>{t('page.unitatOrganitzativa.grid.dataSinc')}:</strong> {formatDate(currentEntitat?.fechaSincronizacion) || " - "}<br/>
-                                <strong>{t('page.unitatOrganitzativa.grid.dataDarrerSinc')}:</strong> {formatDate(currentEntitat?.fechaActualizacion) || " - "}
+                                {/*<strong>{t('page.unitatOrganitzativa.grid.dataSinc')}:</strong> {formatDate(currentEntitat?.fechaSincronizacion) || " - "}<br/>*/}
+                                <strong>{t('page.unitatOrganitzativa.grid.dataDarrerSinc')}:</strong> {dataDarrerSinc}
                             </>}>
                                 <Icon sx={{ color: (theme: Theme) => theme.palette.primary.contrastText }} >{icons.detall}</Icon>
                             </Tooltip>

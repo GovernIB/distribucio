@@ -768,8 +768,7 @@ const translationEs = {
         unitatOrganitzativa: {
             grid: {
                 title: "Gestión de unidades organizativas",
-                dataSinc: "Fecha de sincronización",
-                dataDarrerSinc: "Fecha de la última actualización",
+                dataDarrerSinc: "Fecha de la última sincronización",
             },
             accio: {
                 organigrama: {
