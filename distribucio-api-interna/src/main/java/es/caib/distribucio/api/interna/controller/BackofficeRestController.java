@@ -2,6 +2,7 @@ package es.caib.distribucio.api.interna.controller;
 
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -117,6 +118,26 @@ public class BackofficeRestController {
         }
     }
 
+    private static boolean matchesToday(String cron) {
+        try {
+            CronExpression expression = CronExpression.parse(cron);
+            LocalDate today = LocalDate.now();
+            LocalDateTime startOfDay = today.atStartOfDay();
+
+            // Calcular la próxima ejecución desde el inicio del día
+            LocalDateTime nextExecution = expression.next(startOfDay);
+
+            if (nextExecution == null) {
+                return false;
+            }
+
+            // Verificar si la próxima ejecución es hoy
+            return nextExecution.toLocalDate().equals(today);
+        } catch (Exception e) {
+            return false; // Si el cron es inválido
+        }
+    }
+
 	@RequestMapping(
 			value= "/canviEstat",
 			method = RequestMethod.POST,
@@ -152,6 +173,7 @@ public class BackofficeRestController {
         String horariLaboral = this.getConfigOrDefault("es.caib.distribucio.horari.laboral", "* * 7-16 * * MON-FRI");
 
         boolean inHorariLaboral = matchesNow(horariLaboral);
+        boolean inDiaLaboral = matchesToday(horariLaboral);
         String user = SecurityContextHolder.getContext().getAuthentication().getName();
         LimitCanviEstatDto limitCanviEstatDto = limitCanviEstatService.findByUsuariCodi(user);
         if (limitCanviEstatDto == null) limitCanviEstatDto = new LimitCanviEstatDto();
@@ -161,7 +183,7 @@ public class BackofficeRestController {
         if (limitCanviEstatDto.getLimitDiaNoLaboral() == null) limitCanviEstatDto.setLimitDiaNoLaboral(Integer.valueOf(this.getConfigOrDefault("es.caib.distribucio.limit.dia.no.laboral", "1000")));
 
         Integer limitMinut = inHorariLaboral ?limitCanviEstatDto.getLimitMinutLaboral() : limitCanviEstatDto.getLimitMinutNoLaboral();
-        Integer limitDia = inHorariLaboral ?limitCanviEstatDto.getLimitDiaLaboral() : limitCanviEstatDto.getLimitDiaNoLaboral();
+        Integer limitDia = inDiaLaboral ?limitCanviEstatDto.getLimitDiaLaboral() : limitCanviEstatDto.getLimitDiaNoLaboral();
         Map<String, Integer> count = monitorIntegracioService.countCanvisEstatFromUser(user);
 
         if ( limitMinut < count.get("minut") ) {
