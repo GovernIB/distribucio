@@ -74,8 +74,7 @@ import java.util.Map;
 						accessConstraints = {
 								@ResourceAccessConstraint(
 										type = ResourceAccessConstraint.ResourceAccessConstraintType.ROLE,
-										roles = {BaseConfig.ROLE_ADMIN},
-										grantedPermissions = {PermissionEnum.READ}
+										roles = {BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_USER}
 								)
 							}),
 				@ResourceArtifact(
