@@ -135,7 +135,7 @@ public class EntityComprovarHelper {
 					id,
 					ContingutEntity.class);
 		}
-		if (!contingut.getEntitat().equals(entitat)) {
+		if (contingut.getEntitat().getId() != entitat.getId()) {
 			throw new ValidationException(
 					id,
 					ContingutEntity.class,
@@ -143,7 +143,7 @@ public class EntityComprovarHelper {
 		}
 		if (bustiaPare != null) {
 			if (contingut.getPare() != null) {
-				if (!contingut.getPare().getId().equals(bustiaPare.getId())) {
+				if (contingut.getPare().getId() != bustiaPare.getId()) {
 					throw new ValidationException(
 							id,
 							ContingutEntity.class,
@@ -168,7 +168,7 @@ public class EntityComprovarHelper {
 					bustiaId,
 					BustiaEntity.class);
 		}
-		if (!entitat.getId().equals(bustia.getEntitat().getId())) {
+		if (entitat.getId() != bustia.getEntitat().getId()) {
 			throw new ValidationException(
 					bustiaId,
 					BustiaEntity.class,
@@ -176,7 +176,6 @@ public class EntityComprovarHelper {
 		}
 		if (comprovarPermisRead) {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-			/*cxxxx*/
 			boolean esPermisRead = permisosHelper.isGrantedAll(
 					bustiaId,
 					BustiaEntity.class,

@@ -311,6 +311,12 @@
 					<groupId>org.fundaciobit.plugins</groupId>
 					<artifactId>plugin-arxiu-apb</artifactId>
 					<version>1.0.4</version>
+					<exclusions>
+				        <exclusion>
+				            <groupId>es.gob.afirma</groupId>
+				            <artifactId>integra</artifactId>
+				        </exclusion>
+				    </exclusions>
 				</dependency>
 			</dependencies>
 		</profile>
