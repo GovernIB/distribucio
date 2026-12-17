@@ -10,6 +10,8 @@
 		<pattern>/webdav*</pattern>
 		<pattern>/api/rest/regles*</pattern>
 		<pattern>/api/services*</pattern>
+		<pattern>/public/usuariCanviCodi*</pattern>
+		<pattern>/public/usuariCodiCanviat*</pattern>
 	</excludes>
 	<decorator name="senseCapNiPeus" page="senseCapNiPeus.jsp">
 		<pattern>/firmapassarela*</pattern>

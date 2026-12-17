@@ -14,6 +14,7 @@ import es.caib.distribucio.logic.intf.dto.BustiaDto;
 import es.caib.distribucio.logic.intf.dto.ExcepcioLogDto;
 import es.caib.distribucio.logic.intf.dto.PaginaDto;
 import es.caib.distribucio.logic.intf.dto.PaginacioParamsDto;
+import es.caib.distribucio.logic.intf.dto.UsuariCodiBloqueigDto;
 import es.caib.distribucio.logic.intf.dto.UsuariDto;
 import es.caib.distribucio.logic.intf.exception.NotFoundException;
 
@@ -213,8 +214,27 @@ public interface AplicacioService {
 	 */
 	public UsuariDto updateUsuari(String codi);
 
+	/**
+	 * Canvia el codi d'un usuari (antic i nou en el format que es vulgui: es normalitzen). Mentre dura bloqueja els
+	 * dos codis: cap dels dos usuaris no pot fer cap petició i les seves execucions massives s'ajornen. No es fa
+	 * si algun dels dos té execucions massives en curs o un altre canvi en curs
+	 * ({@link es.caib.distribucio.logic.intf.exception.UsuariCanviCodiException}).
+	 *
+	 * @return el nombre de registres modificats.
+	 */
 	@PreAuthorize("hasRole('" + BaseConfig.ROLE_SUPER + "')")
 	public Long updateUsuariCodi(String codiAntic, String codiNou);
+
+	/**
+	 * Indica si l'usuari actual ha de quedar fora de l'aplicació per l'eina de canvi de codis: perquè té un
+	 * canvi en curs, com a codi antic o com a nou, o perquè el seu codi ja s'ha canviat. Es consulta a cada
+	 * petició a la interfície (UsuariCanviCodiFilter), així que no accedeix a la base de dades si no és la
+	 * primera vegada que es consulta aquest codi des de l'últim canvi.
+	 *
+	 * @return null si l'usuari pot continuar.
+	 */
+	@PreAuthorize("isAuthenticated()")
+	public UsuariCodiBloqueigDto getBloqueigCodiUsuariActual();
 
 	/** Consulta els rols de l'usuari actual amb el plugin de dades d'usuari. */
 	@PreAuthorize("isAuthenticated()")

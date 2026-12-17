@@ -22,7 +22,11 @@ export type CanviCodisEstat =
     | 'FORMAT_INCORRECTE'
     | 'ANTIC_NO_EXISTEIX'
     | 'NOU_EXISTEIX_SALTAT'
-    | 'DUPLICAT';
+    | 'DUPLICAT'
+    // No s'han fet perquè algun dels dos usuaris té un altre canvi o execucions massives en curs:
+    // es poden tornar a provar més endavant.
+    | 'CANVI_EN_CURS'
+    | 'MASSIVA_EN_CURS';
 
 export type CanviCodisLinia = {
     numLinia: number;
@@ -61,7 +65,12 @@ const ICONA_ESTAT: Record<CanviCodisEstat, { icon: string; color: 'success' | 'e
     ANTIC_NO_EXISTEIX: { icon: icons.incorrecte, color: 'error' },
     NOU_EXISTEIX_SALTAT: { icon: icons.advertencia, color: 'warning' },
     DUPLICAT: { icon: icons.incorrecte, color: 'error' },
+    CANVI_EN_CURS: { icon: icons.advertencia, color: 'warning' },
+    MASSIVA_EN_CURS: { icon: icons.advertencia, color: 'warning' },
 };
+
+/** Línies que no s'han fet però que no són cap error: s'han omès o s'han de tornar a provar. */
+const ESTATS_OMESOS: CanviCodisEstat[] = ['NOU_EXISTEIX_SALTAT', 'CANVI_EN_CURS', 'MASSIVA_EN_CURS'];
 
 type UsuariCanviCodisResultatProps = {
     /** Línies ja processades, en ordre; durant l'execució va creixent d'una en una. */
@@ -99,7 +108,7 @@ export const UsuariCanviCodisResultat: React.FC<UsuariCanviCodisResultatProps> =
     }
 
     const ok = linies.filter((l) => l.estat === 'OK');
-    const omeses = linies.filter((l) => l.estat === 'NOU_EXISTEIX_SALTAT').length;
+    const omeses = linies.filter((l) => ESTATS_OMESOS.includes(l.estat)).length;
     const errors = linies.length - ok.length - omeses;
     const registres = ok.reduce((total, l) => total + (l.registresModificats ?? 0), 0);
     const severity = errors > 0 ? 'error' : omeses > 0 ? 'warning' : 'success';
@@ -186,7 +195,8 @@ export const UsuariCanviCodisResultat: React.FC<UsuariCanviCodisResultatProps> =
                                                 {icon}
                                             </Icon>
                                             {linia.estat !== 'OK'
-                                                ? t(`page.usuariCanviCodis.resultat.estat.${linia.estat}`)
+                                                ? // Amb MASSIVA_EN_CURS, el missatge són els ids de les execucions massives
+                                                  t(`page.usuariCanviCodis.resultat.estat.${linia.estat}`, { ids: linia.missatge })
                                                 : (linia.registresModificats ?? 0) === 0
                                                   ? t('page.usuariCanviCodis.resultat.estat.OK_sense')
                                                   : t('page.usuariCanviCodis.resultat.estat.OK', {

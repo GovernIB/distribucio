@@ -7,6 +7,7 @@ import es.caib.distribucio.back.base.config.BaseWebSecurityConfig;
 import es.caib.distribucio.back.base.config.MethodSecurityConfig;
 import es.caib.distribucio.logic.intf.config.BaseConfig;
 import es.caib.distribucio.logic.intf.model.auth.AuthenticationDetails;
+import es.caib.distribucio.logic.intf.service.AplicacioService;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.KeycloakPrincipal;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationDetailsSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -37,8 +39,11 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import javax.servlet.ServletException;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -80,6 +85,10 @@ public class WebSecurityConfig extends BaseWebSecurityConfig {
 
 	@Autowired(required = false)
 	private ClientRegistrationRepository clientRegistrationRepository;
+	// Lazy: la configuració de seguretat s'inicialitza abans que el servei (o el proxy de l'EJB) estigui a punt.
+	@Lazy
+	@Autowired
+	private AplicacioService aplicacioService;
 
 	@Override
 	protected void customHttpSecurityConfiguration(HttpSecurity http) throws Exception {
@@ -115,6 +124,11 @@ public class WebSecurityConfig extends BaseWebSecurityConfig {
 		}
 		http.authorizeHttpRequests().
 				requestMatchers(publicRequestMatchers()).permitAll();
+		// Els usuaris d'un canvi de codi en curs, o amb un codi ja retirat, no poden fer cap petició (veure
+		// UsuariCanviCodiFilter).
+		http.addFilterBefore(
+				usuariCanviCodiFilter(),
+				AuthorizationFilter.class);
 		// La interfície REACT indica a cada petició amb quin rol està operant l'usuari; el filtre
 		// hi restringeix les autoritats perquè les comprovacions per rol responguin "opera amb
 		// aquest rol" i no "té aquest rol" (veure RolSeleccionatFilter).
@@ -151,6 +165,16 @@ public class WebSecurityConfig extends BaseWebSecurityConfig {
 				new AntPathRequestMatcher(BaseConfig.REACT_APP_PATH + "/favicon.png"),
 				new AntPathRequestMatcher(BaseConfig.REACT_APP_PATH + "/favicon.svg"),
 		};
+	}
+
+	/** Filtre del canvi de codis d'usuari. No comprova les rutes públiques, el logout ni la pàgina d'error. */
+	private UsuariCanviCodiFilter usuariCanviCodiFilter() {
+		List<RequestMatcher> exclusions = new ArrayList<>();
+		exclusions.addAll(Arrays.asList(internalPublicRequestMatchers()));
+		exclusions.addAll(Arrays.asList(publicRequestMatchers()));
+		exclusions.add(new AntPathRequestMatcher(LOGOUT_URL));
+		exclusions.add(new AntPathRequestMatcher("/error"));
+		return new UsuariCanviCodiFilter(aplicacioService, exclusions);
 	}
 
 	private LogoutHandler getContenidorLogoutHandler() {

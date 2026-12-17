@@ -8,6 +8,7 @@ import es.caib.distribucio.logic.intf.dto.BustiaDto;
 import es.caib.distribucio.logic.intf.dto.ExcepcioLogDto;
 import es.caib.distribucio.logic.intf.dto.PaginaDto;
 import es.caib.distribucio.logic.intf.dto.PaginacioParamsDto;
+import es.caib.distribucio.logic.intf.dto.UsuariCodiBloqueigDto;
 import es.caib.distribucio.logic.intf.dto.UsuariDto;
 import org.springframework.security.core.Authentication;
 
@@ -154,6 +155,15 @@ public class AplicacioService extends AbstractService<es.caib.distribucio.logic.
 	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public Long updateUsuariCodi(String codiAntic, String codiNou) {
 		return getDelegateService().updateUsuariCodi(codiAntic, codiNou);
+	}
+
+	// Es crida a cada petició de la interfície (UsuariCanviCodiFilter) i normalment es resol en memòria: amb
+	// SUPPORTS no s'obre una transacció per a cadascuna.
+	@TransactionAttribute(TransactionAttributeType.SUPPORTS)
+	@Override
+	@RolesAllowed("**")
+	public UsuariCodiBloqueigDto getBloqueigCodiUsuariActual() {
+		return getDelegateService().getBloqueigCodiUsuariActual();
 	}
 
 	@Override

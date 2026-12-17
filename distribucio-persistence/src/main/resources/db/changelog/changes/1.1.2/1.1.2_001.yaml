@@ -1,0 +1,110 @@
+databaseChangeLog:
+- changeSet:
+    id: 1.1.2_001
+    author: limit
+    comment: "#926 Historial dels canvis de codi d'usuari (fa també de bloqueig dels dos usuaris mentre dura el canvi) i propietat de l'espera abans de començar-lo"
+    changes:
+    - createTable:
+        tableName: ${app_prefix}usuari_canvi_codi
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: ${app_prefix}usuari_canvi_codi_pk
+            name: id
+            type: ${pk_type}
+        - column:
+            constraints:
+              nullable: false
+            name: codi_antic
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: codi_nou
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: estat
+            type: VARCHAR(16)
+        - column:
+            constraints:
+              nullable: false
+            name: data_inici
+            type: TIMESTAMP
+        - column:
+            name: data_fi
+            type: TIMESTAMP
+        - column:
+            name: registres_modificats
+            type: ${pk_type}
+        - column:
+            name: error_missatge
+            type: VARCHAR(4000)
+        - column:
+            name: createdby_codi
+            type: VARCHAR(64)
+        - column:
+            name: createddate
+            type: TIMESTAMP
+        - column:
+            name: lastmodifiedby_codi
+            type: VARCHAR(64)
+        - column:
+            name: lastmodifieddate
+            type: TIMESTAMP
+    - createIndex:
+        indexName: ${app_prefix}usucanvi_antic_i
+        tableName: ${app_prefix}usuari_canvi_codi
+        columns:
+        - column:
+            name: codi_antic
+    - createIndex:
+        indexName: ${app_prefix}usucanvi_nou_i
+        tableName: ${app_prefix}usuari_canvi_codi
+        columns:
+        - column:
+            name: codi_nou
+    - createIndex:
+        indexName: ${app_prefix}usucanvi_estat_i
+        tableName: ${app_prefix}usuari_canvi_codi
+        columns:
+        - column:
+            name: estat
+        - column:
+            name: data_inici
+    - insert:
+        tableName: ${app_prefix}config
+        columns:
+        - column:
+            name: key
+            value: es.caib.distribucio.usuari.canvi.codi.espera.segons
+        - column:
+            name: value
+            value: 5
+        - column:
+            name: description
+            value: Segons d'espera entre bloquejar els dos usuaris d'un canvi de codi i començar-lo, perquè acabin les peticions que ja tenien en curs (de 0 a 60). Per defecte 5
+        - column:
+            name: group_code
+            value: GENERAL_COMUNES
+        - column:
+            name: position
+            valueNumeric: 25
+        - column:
+            name: jboss_property
+            valueBoolean: false
+        - column:
+            name: type_code
+            value: INT
+        - column:
+            name: configurable
+            valueBoolean: false
+    rollback:
+    - delete:
+        tableName: ${app_prefix}config
+        where: key = 'es.caib.distribucio.usuari.canvi.codi.espera.segons'
+    - dropTable:
+        tableName: ${app_prefix}usuari_canvi_codi

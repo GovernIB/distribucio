@@ -28,6 +28,11 @@ import { AuthContext } from 'reactlib';
  * login. Si la pàgina la serveix el backend n'hi ha prou amb recarregar-la; amb `npm run dev` es
  * passa per `sessioUsuari/login` del backend, que torna a la URL de Vite (veure
  * `SessioUsuariController.login`).
+ *
+ * Si l'eina de canvi de codis d'usuari deixa l'usuari fora (canvi de codi en curs o codi ja
+ * canviat), el servidor respon les crides a l'API amb un 403 i un codi (`UsuariCanviCodiFilter`):
+ * llavors es porta l'usuari a la pàgina pública que ho explica. Durant el canvi el servidor tanca
+ * les connexions SSE de l'usuari, així que la comprovació es fa tot d'una.
  */
 
 type SessioUsuari = {
@@ -72,6 +77,30 @@ const INICI_SESSIO_MARGE_MS = 60000;
 
 const ESDEVENIMENTS_ACTIVITAT = ['pointerdown', 'keydown'] as const;
 
+/**
+ * Pàgines públiques del backend per als codis del 403 de l'API quan l'eina de canvi de codis
+ * d'usuari deixa l'usuari fora (`UsuariCanviCodiFilter`).
+ */
+const PAGINES_CANVI_CODI: Record<string, string> = {
+    USUARI_CANVI_CODI: '/public/usuariCanviCodi',
+    USUARI_CODI_CANVIAT: '/public/usuariCodiCanviat',
+};
+
+/** L'usuari ha quedat fora per l'eina de canvi de codis: s'ha d'anar a la pàgina indicada. */
+class UsuariCanviCodiError extends Error {
+    readonly pagina: string;
+    constructor(pagina: string) {
+        super("L'usuari no pot entrar per un canvi de codi d'usuari");
+        this.pagina = pagina;
+    }
+}
+
+/** Pàgina pública que correspon a un 403 de l'API, o undefined si el 403 no és del canvi de codis. */
+const getPaginaCanviCodi = async (response: Response): Promise<string | undefined> => {
+    const data = await response.json().catch(() => undefined);
+    return data?.code != null ? PAGINES_CANVI_CODI[data.code] : undefined;
+};
+
 /** Arrel de l'aplicació al servidor (context path), a partir de la URL de l'API. */
 const getBackendBaseUrl = (apiUrl: string) =>
     new URL(apiUrl, window.location.href).href.replace(/\/+$/, '').replace(/\/api$/, '');
@@ -80,8 +109,9 @@ const getBackendBaseUrl = (apiUrl: string) =>
  * Consulta l'usuari de la sessió. Retorna null si no hi ha sessió: el servidor respon amb un 401
  * (a JBoss l'API no la protegeix el contenidor, veure `WebSecurityConfig`) o amb una redirecció
  * cap al login (`invalidSessionUrl` de Spring Boot), que amb `redirect: 'manual'` arriba com a
- * `opaqueredirect`. Qualsevol altre error (servidor aturat, xarxa) es propaga: no vol dir que la
- * sessió hagi caducat.
+ * `opaqueredirect`. Si l'usuari ha quedat fora per l'eina de canvi de codis llança un
+ * `UsuariCanviCodiError`. Qualsevol altre error (servidor aturat, xarxa) es propaga: no vol dir que
+ * la sessió hagi caducat.
  */
 const consultarSessio = async (backendBaseUrl: string): Promise<SessioUsuari | null> => {
     const response = await fetch(backendBaseUrl + '/api/sessioUsuari', {
@@ -92,6 +122,12 @@ const consultarSessio = async (backendBaseUrl: string): Promise<SessioUsuari | n
     });
     if (response.type === 'opaqueredirect' || response.status === 401) {
         return null;
+    }
+    if (response.status === 403) {
+        const pagina = await getPaginaCanviCodi(response);
+        if (pagina != null) {
+            throw new UsuariCanviCodiError(pagina);
+        }
     }
     if (!response.ok) {
         throw new Error('Error consultant la sessió de l\'usuari (HTTP ' + response.status + ')');
@@ -194,6 +230,10 @@ export const DistribucioAuthProvider: React.FC<DistribucioAuthProviderProps> = (
                     }
                 })
                 .catch((error) => {
+                    if (error instanceof UsuariCanviCodiError) {
+                        window.location.href = backendBaseUrl + error.pagina;
+                        return;
+                    }
                     console.error(error);
                     // Si ja s'havia carregat l'usuari, un error puntual no atura l'aplicació: les
                     // crides a l'API ja mostraran el seu propi error.

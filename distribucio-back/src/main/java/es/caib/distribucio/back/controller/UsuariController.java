@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import es.caib.distribucio.back.helper.ExceptionHelper;
 import es.caib.distribucio.back.helper.EntitatHelper;
 import es.caib.distribucio.logic.intf.dto.*;
 import es.caib.distribucio.logic.intf.service.EntitatService;
@@ -175,7 +176,10 @@ public class UsuariController  extends BaseAdminController {
 			logger.error("Error modificant el codi de l'usuari", e);
 			return UsuariChangeResponse.builder()
 					.estat(ResultatEstatEnum.ERROR)
-					.errorMessage(getMessage(request, "usuari.controller.codi.modificat.error", null) + ": " + e.getMessage())
+					// En mode EAR l'excepció del servei arriba embolcallada per l'EJB: el missatge útil és el de la causa
+					// (p. ex. que algun dels dos usuaris té execucions massives en curs).
+					.errorMessage(getMessage(request, "usuari.controller.codi.modificat.error", null) + ": "
+							+ ExceptionHelper.getRootCauseOrItself(e).getMessage())
 					.duracio(System.currentTimeMillis() - t0)
 					.build();
 		}

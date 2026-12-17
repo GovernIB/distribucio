@@ -1,5 +1,6 @@
 package es.caib.distribucio.persist.repository;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
@@ -32,16 +33,40 @@ public interface ExecucioMassivaRepository extends JpaRepository<ExecucioMassiva
         @Param("tipus") ExecucioMassivaTipusDto tipus,
         Pageable pageable);
 
-		@Query("select e " +
+	/**
+	 * Execucions amb continguts pendents que la tasca periòdica pot agafar. Les d'un usuari amb un canvi de
+	 * codi en curs (com a codi antic o com a nou, i començat després de {@code limitCanviCodi}) s'ajornen fins
+	 * que el canvi acaba: el canvi els passa al codi nou i després s'executen en nom de l'usuari nou.
+	 */
+	@Query("select e " +
 			"from 	ExecucioMassivaEntity e " +
 			"where 	e.dataCreacio <= :ara " +
 			"	and e.dataFi is null " +
 			"	and e.entitat.id = :entitatId " +
 			"   and exists (select 1 from e.continguts c where c.estat = es.caib.distribucio.logic.intf.dto.ExecucioMassivaContingutEstatDto.PENDENT) " +
+			"	and not exists (select 1 from UsuariCanviCodiEntity cc " +
+			"		where cc.estat = es.caib.distribucio.logic.intf.dto.UsuariCanviCodiEstatDto.EN_CURS " +
+			"			and cc.dataInici > :limitCanviCodi " +
+			"			and (cc.codiAntic = e.usuari.codi or cc.codiNou = e.usuari.codi)) " +
 			"	order by e.id asc")
 	List<ExecucioMassivaEntity> findMassivesAmbPendentsByEntitatPerProcessar(
 			@Param("ara") Date ara,
-			@Param("entitatId") Long entitatId);
+			@Param("entitatId") Long entitatId,
+			@Param("limitCanviCodi") Date limitCanviCodi);
+
+	/**
+	 * Execucions en curs (començades per la tasca periòdica i no acabades) d'algun dels usuaris. Les fa servir
+	 * el canvi de codi d'usuari, que no es pot fer mentre en corre alguna: la tasca té l'execució carregada en
+	 * memòria amb el codi antic i, en desar-la, el tornaria a escriure quan l'usuari antic ja no existeix.
+	 */
+	@Query("select e.id " +
+			"from 	ExecucioMassivaEntity e " +
+			"where 	e.dataFi is null " +
+			"	and e.estat = es.caib.distribucio.logic.intf.dto.ExecucioMassivaEstatDto.PROCESSANT " +
+			"	and e.usuari.codi in (:usuarisCodi) " +
+			"	order by e.id asc")
+	List<Long> findIdsEnCursByUsuariCodi(
+			@Param("usuarisCodi") Collection<String> usuarisCodi);
 
     @Query("select e " +
         "from ExecucioMassivaEntity e " +

@@ -24,14 +24,18 @@ import es.caib.distribucio.logic.helper.ConfigHelper;
 import es.caib.distribucio.logic.helper.ConversioTipusHelper;
 import es.caib.distribucio.logic.helper.EntityComprovarHelper;
 import es.caib.distribucio.logic.helper.ExcepcioLogHelper;
+import es.caib.distribucio.logic.helper.MessageHelper;
 import es.caib.distribucio.logic.helper.PluginHelper;
+import es.caib.distribucio.logic.helper.UsuariCanviCodiHelper;
 import es.caib.distribucio.logic.helper.UsuariCodiHelper;
 import es.caib.distribucio.logic.helper.UsuariHelper;
 import es.caib.distribucio.logic.intf.dto.BustiaDto;
 import es.caib.distribucio.logic.intf.dto.ExcepcioLogDto;
 import es.caib.distribucio.logic.intf.dto.PaginaDto;
 import es.caib.distribucio.logic.intf.dto.PaginacioParamsDto;
+import es.caib.distribucio.logic.intf.dto.UsuariCodiBloqueigDto;
 import es.caib.distribucio.logic.intf.dto.UsuariDto;
+import es.caib.distribucio.logic.intf.exception.ValidationException;
 import es.caib.distribucio.logic.intf.service.AplicacioService;
 import es.caib.distribucio.persist.entity.BustiaDefaultEntity;
 import es.caib.distribucio.persist.entity.BustiaEntity;
@@ -78,6 +82,10 @@ public class AplicacioServiceImpl implements AplicacioService {
 	private UsuariHelper usuariHelper;
 	@Autowired
 	private UsuariCodiHelper usuariCodiHelper;
+	@Autowired
+	private UsuariCanviCodiHelper usuariCanviCodiHelper;
+	@Autowired
+	private MessageHelper messageHelper;
 
 	@Autowired
 	private EntitatRepository entitatRepository;
@@ -109,14 +117,18 @@ public class AplicacioServiceImpl implements AplicacioService {
 	public void processarAutenticacioUsuari() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		logger.trace("Processant autenticació (usuariCodi=" + auth.getName() + ")");
+		if (usuariCanviCodiHelper.isCodiEnCurs(auth.getName())) {
+			// Canvi de codi en curs: no es pot crear ni modificar cap dels dos usuaris mentre dura. Normalment ja
+			// no s'arriba aquí, perquè UsuariCanviCodiFilter atura totes les peticions dels dos usuaris.
+			throw new ValidationException(messageHelper.getMessage("usuari.canvi.codi.bloquejat"));
+		}
 		UsuariEntity usuari = usuariRepository.findById(auth.getName()).orElse(null);
 		if (usuari == null) {
+			// Un codi retirat per un canvi de codi no es torna a crear.
+			usuariCanviCodiHelper.comprovarCreacioUsuari(auth.getName());
 			logger.trace("Consultant plugin de dades d'usuari (" +
 					"usuariCodi=" + auth.getName() + ")");
-			String idioma = configHelper.getConfig("es.caib.distribucio.default.user.language");
-			if (idioma == null || idioma.trim().isEmpty()) {
-				idioma = "ca";
-			}
+			String idioma = usuariHelper.getIdiomaPerDefecte();
 			DadesUsuari dadesUsuari = cacheHelper.findUsuariAmbCodi(auth.getName());
 			if (dadesUsuari != null) {
 				usuari = usuariRepository.save(
@@ -428,6 +440,13 @@ public class AplicacioServiceImpl implements AplicacioService {
 	@Override
 	public Long updateUsuariCodi(String codiAntic, String codiNou) {
 		return usuariCodiHelper.updateUsuariCodi(codiAntic, codiNou);
+	}
+
+	/** No té transacció: es consulta a cada petició i normalment es resol en memòria (veure UsuariCanviCodiHelper). */
+	@Override
+	public UsuariCodiBloqueigDto getBloqueigCodiUsuariActual() {
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		return auth != null ? usuariCanviCodiHelper.getBloqueig(auth.getName()) : null;
 	}
 	
 	@Override

@@ -153,7 +153,10 @@ public class UsuariResource extends BaseResource<String> {
 		private Long registresModificats;
 		/** Temps del canvi d'aquesta línia (ms). */
 		private Long durada;
-		/** Detall de l'error (només amb estat ERROR) o text original de la línia (amb FORMAT_INCORRECTE). */
+		/**
+		 * Detall de l'error (amb estat ERROR), text original de la línia (amb FORMAT_INCORRECTE) o identificadors de
+		 * les execucions massives en curs, separats per comes (amb MASSIVA_EN_CURS).
+		 */
 		private String missatge;
 	}
 
@@ -163,7 +166,11 @@ public class UsuariResource extends BaseResource<String> {
 		FORMAT_INCORRECTE,
 		ANTIC_NO_EXISTEIX,
 		NOU_EXISTEIX_SALTAT,
-		DUPLICAT
+		DUPLICAT,
+		/** Algun dels dos codis ja té un altre canvi en curs: no s'ha fet, es pot tornar a provar més endavant. */
+		CANVI_EN_CURS,
+		/** Algun dels dos usuaris té execucions massives en curs: no s'ha fet, es pot tornar a provar més endavant. */
+		MASSIVA_EN_CURS
 	}
 
 }

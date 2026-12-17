@@ -3,7 +3,9 @@ package es.caib.distribucio.logic.resourceservice;
 import es.caib.distribucio.logic.base.helper.AuthenticationHelper;
 import es.caib.distribucio.logic.base.service.BaseMutableResourceService;
 import es.caib.distribucio.logic.helper.CacheHelper;
+import es.caib.distribucio.logic.helper.UsuariCanviCodiHelper;
 import es.caib.distribucio.logic.helper.UsuariCodiHelper;
+import es.caib.distribucio.logic.helper.UsuariHelper;
 import es.caib.distribucio.logic.helper.UsuarisRefreshHelper;
 import es.caib.distribucio.logic.intf.base.exception.ActionExecutionException;
 import es.caib.distribucio.logic.intf.base.exception.AnswerRequiredException;
@@ -11,6 +13,7 @@ import es.caib.distribucio.logic.intf.base.exception.ArtifactNotFoundException;
 import es.caib.distribucio.logic.intf.base.model.FieldOption;
 import es.caib.distribucio.logic.intf.base.util.I18nUtil;
 import es.caib.distribucio.logic.intf.dto.IdiomaEnumDto;
+import es.caib.distribucio.logic.intf.exception.UsuariCanviCodiException;
 import es.caib.distribucio.logic.intf.model.UsuariResource;
 import es.caib.distribucio.logic.intf.resourceservice.UsuariResourceService;
 import es.caib.distribucio.persist.resourceentity.BustiaDefaultResourceEntity;
@@ -69,6 +72,8 @@ public class UsuariResourceServiceImpl extends BaseMutableResourceService<Usuari
 	private final BustiaResourceRepository bustiaResourceRepository;
 	private final BustiaDefaultResourceRepository bustiaDefaultResourceRepository;
 	private final UsuariCodiHelper usuariCodiHelper;
+	private final UsuariCanviCodiHelper usuariCanviCodiHelper;
+	private final UsuariHelper usuariHelper;
     private final UsuarisRefreshHelper usuarisRefreshHelper;
 
     @PostConstruct
@@ -98,7 +103,9 @@ public class UsuariResourceServiceImpl extends BaseMutableResourceService<Usuari
 	 * {@code UsuariController.setCanviCodis} de la interfície JSP, però amb totes les línies en una sola acció.
 	 * <p>
 	 * Cada línia es processa en ordre (es poden encadenar "a=b" i "b=c") i en la seva pròpia transacció:
-	 * l'error d'una línia no atura ni desfà les altres.
+	 * l'error d'una línia no atura ni desfà les altres. Una línia que no es pot fer ara perquè algun dels dos
+	 * usuaris té execucions massives en curs, o un altre canvi en curs, queda amb un estat propi (advertència):
+	 * es pot tornar a provar més endavant.
 	 */
 	private class CanviCodisActionExecutor implements
 			ActionExecutor<UsuariResourceEntity, UsuariResource.CanviCodisForm, UsuariResource.CanviCodisResultat> {
@@ -142,6 +149,14 @@ public class UsuariResourceServiceImpl extends BaseMutableResourceService<Usuari
 					try {
 						linia.setRegistresModificats(usuariCodiHelper.updateUsuariCodi(codiAntic, codiNou));
 						linia.setEstat(UsuariResource.CanviCodisEstat.OK);
+					} catch (UsuariCanviCodiException ex) {
+						log.warn("No s'ha fet el canvi de codi de l'usuari (codiAntic=" + codiAntic + ", codiNou=" + codiNou + "): " + ex.getMessage());
+						if (ex.getMotiu() == UsuariCanviCodiException.Motiu.MASSIVA_EN_CURS) {
+							linia.setEstat(UsuariResource.CanviCodisEstat.MASSIVA_EN_CURS);
+							linia.setMissatge(UsuariCanviCodiHelper.joinIds(ex.getExecucionsMassivesIds()));
+						} else {
+							linia.setEstat(UsuariResource.CanviCodisEstat.CANVI_EN_CURS);
+						}
 					} catch (Exception ex) {
 						log.error("Error modificant el codi de l'usuari (codiAntic=" + codiAntic + ", codiNou=" + codiNou + ")", ex);
 						linia.setEstat(UsuariResource.CanviCodisEstat.ERROR);
@@ -258,6 +273,11 @@ public class UsuariResourceServiceImpl extends BaseMutableResourceService<Usuari
 
     @Override
     public void refresh() {
+		if (usuariCanviCodiHelper.getBloqueig(authenticationHelper.getCurrentUserName()) != null) {
+			// Canvi de codi en curs o codi retirat: no es pot crear ni modificar l'usuari. Normalment ja no
+			// s'arriba aquí, perquè UsuariCanviCodiFilter atura les peticions d'aquests usuaris.
+			return;
+		}
 		UsuariResource usuariFromAuth = getUsuariResourceFromAuth();
 		if (usuariFromAuth != null) {
 			Optional<UsuariResourceEntity> usuariOptional = usuariResourceRepository.findById(authenticationHelper.getCurrentUserName());
@@ -269,13 +289,15 @@ public class UsuariResourceServiceImpl extends BaseMutableResourceService<Usuari
 					usuariFromDb.setEmail(usuariFromAuth.getEmail());
 					usuariResourceRepository.save(usuariFromDb);
 				}
-			} else {
+			} else if (usuariCanviCodiHelper.isCreacioUsuariPermesa(usuariFromAuth.getId())) {
 				UsuariResourceEntity usuari = new UsuariResourceEntity();
 				usuari.setId(usuariFromAuth.getId());
 				usuari.setNom(usuariFromAuth.getNom());
 				usuari.setNif(usuariFromAuth.getNif());
 				usuari.setEmail(usuariFromAuth.getEmail());
 				usuari.setEstilMenu(usuariFromAuth.getEstilMenu());
+				// La columna IDIOMA no admet nuls: sense idioma, el primer accés per REACT d'un usuari nou fallava.
+				usuari.setIdioma(usuariHelper.getIdiomaPerDefecte());
 				usuariResourceRepository.save(usuari);
 			}
             usuarisRefreshHelper.refreshCurrentUser();

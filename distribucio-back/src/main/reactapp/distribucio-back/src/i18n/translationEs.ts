@@ -826,7 +826,7 @@ const translationEs = {
                 respostaInesperada: "El servidor no ha devuelto el resultado de esta línea",
                 confirmar: {
                     titol: "Cambiar los códigos de usuario",
-                    text: "Se cambiará el código de todos los usuarios indicados en todas las tablas de la aplicación (auditoría, permisos, buzones, movimientos y anotaciones) y se borrará el usuario antiguo. Esta acción no se puede deshacer. ¿Quieres continuar?",
+                    text: "Se cambiará el código de todos los usuarios indicados en todas las tablas de la aplicación (auditoría, permisos, buzones, movimientos y anotaciones) y se borrará el usuario antiguo. Mientras se cambia el código de un usuario, ni el código antiguo ni el nuevo podrán usar la aplicación, y sus ejecuciones masivas pendientes esperarán a que termine. Esta acción no se puede deshacer. ¿Quieres continuar?",
                 },
             },
             info: {
@@ -841,7 +841,7 @@ const translationEs = {
                     titol: 'Proceso finalizado en {{durada}}',
                     text: '{{total}} líneas procesadas: {{ok}} cambios correctos, {{errors}} con error y {{omeses}} omitidas. {{registres}} registros modificados en total.',
                 },
-                canvi: "Para cada cambio correcto se ha sustituido el código antiguo por el nuevo en la auditoría (creado por y modificado por) de todas las tablas, en los permisos, en los buzones por defecto y favoritos, en los movimientos y en las anotaciones; el usuario antiguo se ha eliminado y se ha refrescado la caché de usuarios, entidades y permisos.",
+                canvi: "Para cada cambio correcto se ha sustituido el código antiguo por el nuevo en la auditoría (creado por y modificado por) de todas las tablas, en los permisos, en los buzones por defecto y favoritos, en los movimientos y en las anotaciones; el usuario antiguo se ha eliminado y se ha refrescado la caché de usuarios, entidades y permisos. El código antiguo queda retirado: quien intente entrar con él verá el código nuevo, y la aplicación no lo volverá a crear.",
                 unificats: "Como has marcado la unificación, los usuarios nuevos que ya existían han absorbido los datos y los permisos de los usuarios antiguos.",
                 senseLinies: "No había ninguna línea que procesar.",
                 columna: {
@@ -859,6 +859,8 @@ const translationEs = {
                     ANTIC_NO_EXISTEIX: "El usuario a modificar no existe",
                     NOU_EXISTEIX_SALTAT: "El usuario nuevo ya existe: línea omitida (marca la unificación para unir los dos usuarios)",
                     DUPLICAT: "El código actual ya aparece en una línea anterior",
+                    CANVI_EN_CURS: "Alguno de los dos usuarios ya tiene un cambio de código en curso: no se ha hecho. Vuelve a intentarlo cuando haya terminado",
+                    MASSIVA_EN_CURS: "Alguno de los dos usuarios tiene ejecuciones masivas en curso ({{ids}}): no se ha hecho. Vuelve a intentarlo cuando hayan terminado",
                 },
             },
         },

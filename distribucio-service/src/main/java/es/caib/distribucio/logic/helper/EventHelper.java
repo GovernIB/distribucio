@@ -1,6 +1,8 @@
 package es.caib.distribucio.logic.helper;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.caib.distribucio.logic.intf.config.BaseConfig;
 import es.caib.distribucio.logic.intf.model.sse.AvisSseDto;
 import es.caib.distribucio.logic.intf.model.sse.AvisosActiusEvent;
+import es.caib.distribucio.logic.intf.model.sse.UsuarisBloquejatsEvent;
 import es.caib.distribucio.persist.entity.AvisEntity;
 import es.caib.distribucio.persist.repository.AvisRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,8 @@ public class EventHelper {
 
 	/** Cua on es publica que els avisos han canviat. */
 	public static final String DESTINACIO_AVISOS = "avisos";
+	/** Cua on es publica que uns usuaris han quedat bloquejats per un canvi de codi en curs. */
+	public static final String DESTINACIO_USUARIS_BLOQUEJATS = "usuarisBloquejats";
 
 	private final JmsTemplate jmsTemplate;
 	private final AvisRepository avisRepository;
@@ -53,6 +58,27 @@ public class EventHelper {
 				log.error("Error notificant als clients que els avisos actius han canviat", ex);
 			}
 		});
+	}
+
+	/**
+	 * Publica que els usuaris indicats han quedat bloquejats per un canvi de codi en curs, perquè se'ls tanquin
+	 * les connexions SSE obertes (veure {@link UsuarisBloquejatsEvent}).
+	 * <p/>
+	 * S'envia tot d'una, sense esperar cap commit: es crida amb el bloqueig ja confirmat a la base de dades (en una
+	 * transacció pròpia que ja ha acabat). No es fa servir {@link TransactionAfterCommitUtils}: l'acció REACT del
+	 * canvi de codis s'executa amb {@code Propagation.NOT_SUPPORTED}, que obre una transacció buida amb
+	 * sincronització, i el missatge no sortiria fins que acabàs el canvi. Si no es pot enviar no passa res greu: el
+	 * navegador no se n'adonarà fins a la propera crida.
+	 */
+	public void notifyUsuarisBloquejats(Collection<String> usuarisCodi) {
+		try {
+			log.debug("Notificant que els usuaris {} han quedat bloquejats per un canvi de codi", usuarisCodi);
+			jmsTemplate.convertAndSend(
+					DESTINACIO_USUARIS_BLOQUEJATS,
+					new UsuarisBloquejatsEvent(new ArrayList<>(usuarisCodi)));
+		} catch (Exception ex) {
+			log.error("Error notificant que els usuaris " + usuarisCodi + " han quedat bloquejats per un canvi de codi", ex);
+		}
 	}
 
 	/**

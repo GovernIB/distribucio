@@ -826,7 +826,7 @@ const translationCa = {
                 respostaInesperada: "El servidor no ha retornat el resultat d'aquesta línia",
                 confirmar: {
                     titol: "Canviar els codis d'usuari",
-                    text: "Es canviarà el codi de tots els usuaris indicats a totes les taules de l'aplicació (auditoria, permisos, bústies, moviments i anotacions) i s'esborrarà l'usuari antic. Aquesta acció no es pot desfer. Vols continuar?",
+                    text: "Es canviarà el codi de tots els usuaris indicats a totes les taules de l'aplicació (auditoria, permisos, bústies, moviments i anotacions) i s'esborrarà l'usuari antic. Mentre es canvia el codi d'un usuari, ni el codi antic ni el nou no podran fer servir l'aplicació, i les seves execucions massives pendents s'esperaran que acabi. Aquesta acció no es pot desfer. Vols continuar?",
                 },
             },
             info: {
@@ -841,7 +841,7 @@ const translationCa = {
                     titol: 'Procés finalitzat en {{durada}}',
                     text: '{{total}} línies processades: {{ok}} canvis correctes, {{errors}} amb error i {{omeses}} omeses. {{registres}} registres modificats en total.',
                 },
-                canvi: "Per a cada canvi correcte s'ha substituït el codi antic pel nou a l'auditoria (creat per i modificat per) de totes les taules, als permisos, a les bústies per defecte i favorites, als moviments i a les anotacions; l'usuari antic s'ha eliminat i s'ha refrescat la memòria cau d'usuaris, entitats i permisos.",
+                canvi: "Per a cada canvi correcte s'ha substituït el codi antic pel nou a l'auditoria (creat per i modificat per) de totes les taules, als permisos, a les bústies per defecte i favorites, als moviments i a les anotacions; l'usuari antic s'ha eliminat i s'ha refrescat la memòria cau d'usuaris, entitats i permisos. El codi antic queda retirat: qui hi intenti entrar veurà el codi nou, i l'aplicació no el tornarà a crear.",
                 unificats: "Com que has marcat la unificació, els usuaris nous que ja existien han absorbit les dades i els permisos dels usuaris antics.",
                 senseLinies: "No hi havia cap línia a processar.",
                 columna: {
@@ -859,6 +859,8 @@ const translationCa = {
                     ANTIC_NO_EXISTEIX: "L'usuari a modificar no existeix",
                     NOU_EXISTEIX_SALTAT: "L'usuari nou ja existeix: línia omesa (marca la unificació per unir els dos usuaris)",
                     DUPLICAT: "El codi actual ja apareix en una línia anterior",
+                    CANVI_EN_CURS: "Algun dels dos usuaris ja té un canvi de codi en curs: no s'ha fet. Torna-ho a provar quan hagi acabat",
+                    MASSIVA_EN_CURS: "Algun dels dos usuaris té execucions massives en curs ({{ids}}): no s'ha fet. Torna-ho a provar quan hagin acabat",
                 },
             },
         },

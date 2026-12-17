@@ -35,6 +35,14 @@ public class UsuariHelper {
 	private CacheHelper cacheHelper;
 	@Autowired
 	private ConfigHelper configHelper;
+	@Autowired
+	private UsuariCanviCodiHelper usuariCanviCodiHelper;
+
+	/** Propietat amb l'idioma que s'assigna als usuaris nous. */
+	public static final String PROPIETAT_IDIOMA_PER_DEFECTE = "es.caib.distribucio.default.user.language";
+	/** Idioma dels usuaris nous si la propietat no té valor (la columna IDIOMA no admet nuls). */
+	public static final String IDIOMA_PER_DEFECTE = "ca";
+
 
 	/*public Authentication generarUsuariAutenticatEjb(
 			SessionContext sessionContext,
@@ -91,13 +99,25 @@ public class UsuariHelper {
 		private static final long serialVersionUID = 5974089352023050267L;
 	}
 
+	/**
+	 * Idioma que s'assigna a un usuari nou: el de la propietat {@value #PROPIETAT_IDIOMA_PER_DEFECTE} o, si no té
+	 * valor, {@value #IDIOMA_PER_DEFECTE}. Totes les creacions d'usuaris l'han de fer servir: la columna IDIOMA no
+	 * admet nuls i els scripts d'instal·lació creen la propietat buida.
+	 */
+	public String getIdiomaPerDefecte() {
+		String idioma = configHelper.getConfig(PROPIETAT_IDIOMA_PER_DEFECTE);
+		return (idioma == null || idioma.trim().isEmpty()) ? IDIOMA_PER_DEFECTE : idioma.trim();
+	}
+
 	public UsuariEntity getUsuariAutenticat() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth == null)
 			return null;
 		UsuariEntity usuari = usuariRepository.findById(auth.getName()).orElse(null);
 		if (usuari == null) {
-			String idioma = configHelper.getConfig("es.caib.distribucio.default.user.language");
+			// No es crea si té un canvi de codi en curs o si el codi s'ha retirat (UsuariCanviCodiHelper).
+			usuariCanviCodiHelper.comprovarCreacioUsuari(auth.getName());
+			String idioma = getIdiomaPerDefecte();
 			logger.debug("Consultant plugin de dades d'usuari (" +
 					"usuariCodi=" + auth.getName() + ")");
 			// Primer cream l'usuari amb dades fictícies i després l'actualitzam.
@@ -132,7 +152,9 @@ public class UsuariHelper {
 	public UsuariEntity getUsuariByCodi(String codi) {
 		UsuariEntity usuari = usuariRepository.findById(codi).orElse(null);
 		if (usuari == null) {
-			String idioma = configHelper.getConfig("es.caib.distribucio.default.user.language");
+			// No es crea si té un canvi de codi en curs o si el codi s'ha retirat (UsuariCanviCodiHelper).
+			usuariCanviCodiHelper.comprovarCreacioUsuari(codi);
+			String idioma = getIdiomaPerDefecte();
 			logger.debug("Consultant plugin de dades d'usuari (" +
 					"usuariCodi=" + codi + ")");
 			// Primer cream l'usuari amb dades fictícies i després l'actualitzam.

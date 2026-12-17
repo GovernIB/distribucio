@@ -3,6 +3,7 @@ package es.caib.distribucio.logic.helper;
 import java.util.Objects;
 import java.util.function.IntSupplier;
 
+import es.caib.distribucio.logic.intf.exception.ValidationException;
 import es.caib.distribucio.logic.intf.util.Utils;
 import es.caib.distribucio.persist.repository.*;
 import es.caib.distribucio.persist.resourcerepository.ExcepcioLogResourceRepository;
@@ -10,13 +11,13 @@ import es.caib.distribucio.persist.resourcerepository.SiaResourceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.acls.model.AclCache;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.caib.distribucio.logic.intf.exception.NotFoundException;
 import es.caib.distribucio.persist.entity.UsuariEntity;
 
 /**
@@ -25,6 +26,10 @@ import es.caib.distribucio.persist.entity.UsuariEntity;
  * <p>
  * El comparteixen el servei antic ({@code AplicacioServiceImpl.updateUsuariCodi}, per a la interfície
  * JSP) i {@code UsuariResourceServiceImpl} (acció CANVI_CODIS de la interfície REACT).
+ * <p>
+ * Mentre dura el canvi, els dos usuaris queden bloquejats: no poden fer cap petició i les seves execucions
+ * massives s'ajornen (veure {@link UsuariCanviCodiHelper}). Cada canvi queda a l'historial
+ * {@code dis_usuari_canvi_codi}, i el codi antic queda retirat: no es torna a crear l'usuari.
  *
  * @author Limit Tecnologies <limit@limit.es>
  */
@@ -33,6 +38,14 @@ public class UsuariCodiHelper {
 
 	@Autowired
 	private UsuariRepository usuariRepository;
+	@Autowired
+	private UsuariCanviCodiHelper usuariCanviCodiHelper;
+	@Autowired
+	private UsuariCanviCodiRepository usuariCanviCodiRepository;
+	/** Per obrir la transacció pròpia del canvi ({@link #executarCanviCodi}) a través del proxy. */
+	@Lazy
+	@Autowired
+	private UsuariCodiHelper self;
 	@Autowired
 	private AclSidRepository aclSidRepository;
 	@Autowired
@@ -105,43 +118,98 @@ public class UsuariCodiHelper {
     @Autowired
     private MessageHelper messageHelper;
 
-    /** Indica si existeix un usuari amb el codi indicat. */
+    /** Indica si existeix un usuari amb el codi indicat (amb el codi normalitzat, com el desa el canvi). */
 	@Transactional(readOnly = true)
 	public boolean existeixUsuari(String codi) {
-		return usuariRepository.findByCodi(codi) != null;
+		String codiNormalitzat = Utils.normalitzarCodiUsuari(codi);
+		return codiNormalitzat != null && usuariRepository.findByCodi(codiNormalitzat) != null;
 	}
 
 	/**
-	 * Canvia el codi d'un usuari. Cada crida s'executa en una transacció pròpia perquè, quan es
-	 * processen diversos usuaris seguits, l'error d'un no desfaci els ja canviats.
+	 * Canvia el codi d'un usuari. No té transacció: cada fase té la seva, i quan es processen diversos usuaris
+	 * seguits l'error d'un no desfà els ja canviats.
+	 * <ol>
+	 *     <li>Bloqueja els dos codis en una transacció pròpia i confirmada ({@link UsuariCanviCodiHelper#bloquejar}):
+	 *     no es fa si algun dels dos té execucions massives en curs o un altre canvi en curs.</li>
+	 *     <li>Espera uns segons perquè acabin les peticions dels dos usuaris que ja eren en curs (propietat
+	 *     {@value UsuariCanviCodiHelper#PROPIETAT_ESPERA}).</li>
+	 *     <li>Fa el canvi en una altra transacció ({@link #executarCanviCodi}).</li>
+	 *     <li>Si s'ha fet, esborra les caches dels dos codis, ja després del commit. Si no, ho deixa a l'historial.
+	 *     En tots dos casos desbloqueja els dos codis.</li>
+	 * </ol>
 	 *
 	 * @return el nombre de registres modificats.
 	 */
-	@Transactional(propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public Long updateUsuariCodi(String codiAnticEntrada, String codiNouEntrada) {
-        long registresModificats = 0L;
+		// Els codis es desen com els desa el login (en minúscules): un codi nou en majúscules crearia un usuari
+		// que no coincidiria mai amb el de l'inici de sessió.
+		String codiAntic = Utils.normalitzarCodiUsuari(codiAnticEntrada);
+		String codiNou = Utils.normalitzarCodiUsuari(codiNouEntrada);
 
-        String codiAntic = Utils.normalitzarCodiUsuari(codiAnticEntrada);
-        String codiNou = Utils.normalitzarCodiUsuari(codiNouEntrada);
+		logger.trace("Actualitzant dades de l'usuari (codiAntic={}, codiNou={})", codiAntic, codiNou);
 
-        logger.trace("Actualitzant dades de l'usuari (codiAntic={}, codiNou={})", codiAntic, codiNou);
-
-        if (codiAntic == null || codiNou == null) {
-            throw new RuntimeException(messageHelper.getMessage("usuari.codi.format.error"));
-        }
-        String codiUsuariActual = Utils.normalitzarCodiUsuari(SecurityContextHolder.getContext().getAuthentication().getName());
-        if (Objects.equals(codiAntic, codiUsuariActual)) {
-            throw new RuntimeException(messageHelper.getMessage("usuari.antic.es.actual"));
-        }
-        if (Objects.equals(codiAntic, codiNou)) {
-            logger.info("Canvi de codi d'usuari sense efecte: el codi antic i el nou són el mateix (" + codiAntic + ")");
-            return registresModificats;
-        }
-
-		UsuariEntity usuariAntic = usuariRepository.findByCodi(codiAntic);
-		if (usuariAntic == null) {
-			throw new NotFoundException(codiAntic, UsuariEntity.class);
+		if (codiAntic == null || codiNou == null) {
+			throw new ValidationException(messageHelper.getMessage("usuari.codi.format.error"));
 		}
+		String codiUsuariActual = Utils.normalitzarCodiUsuari(SecurityContextHolder.getContext().getAuthentication().getName());
+		if (Objects.equals(codiAntic, codiUsuariActual)) {
+			throw new ValidationException(messageHelper.getMessage("usuari.antic.es.actual"));
+		}
+		if (Objects.equals(codiAntic, codiNou)) {
+			// Mateix codi: no hi ha res a canviar. Si es continués, s'acabaria esborrant l'usuari.
+			logger.info("Canvi de codi d'usuari sense efecte: el codi antic i el nou són el mateix (" + codiAntic + ")");
+			return 0L;
+		}
+		if (Objects.equals(codiNou, codiUsuariActual)) {
+			// El bloqueig del codi nou deixaria fora de l'aplicació qui fa el canvi.
+			throw new ValidationException(messageHelper.getMessage("usuari.nou.es.actual"));
+		}
+
+		Long canviId = usuariCanviCodiHelper.bloquejar(codiAntic, codiNou);
+		usuariCanviCodiHelper.activar(codiAntic, codiNou);
+		boolean fet = false;
+		String error = null;
+		try {
+			Thread.sleep(usuariCanviCodiHelper.getEsperaMs());
+			long registresModificats = self.executarCanviCodi(canviId, codiAntic, codiNou);
+			fet = true;
+			usuariCanviCodiHelper.canviConfirmat();
+			netejarCaches(codiAntic, codiNou);
+			logger.info("Canvi de codi d'usuari {} -> {} fet (canvi {}): {} registres modificats",
+					codiAntic, codiNou, canviId, registresModificats);
+			return registresModificats;
+		} catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			error = "S'ha interromput l'espera abans de fer el canvi";
+			throw new RuntimeException("S'ha interromput el canvi de codi d'usuari " + codiAntic + " -> " + codiNou, ex);
+		} catch (RuntimeException ex) {
+			error = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getName();
+			throw ex;
+		} finally {
+			if (!fet) {
+				try {
+					usuariCanviCodiHelper.registrarError(canviId, error);
+				} catch (Exception ex) {
+					logger.error("No s'ha pogut deixar a l'historial l'error del canvi de codi d'usuari " + codiAntic
+							+ " -> " + codiNou + " (canvi " + canviId + "): el bloqueig caducarà sol al cap de "
+							+ (UsuariCanviCodiHelper.CADUCITAT_MS / 60000) + " minuts", ex);
+				}
+			}
+			usuariCanviCodiHelper.desactivar(codiAntic, codiNou);
+		}
+	}
+
+	/**
+	 * Transacció del canvi de codi (només per a {@link #updateUsuariCodi}, a través del proxy). Si queda alguna
+	 * taula amb clau forana cap a l'usuari antic sense actualitzar, en esborrar-lo falla el commit i no s'aplica res.
+	 *
+	 * @return el nombre de registres modificats.
+	 */
+	@Transactional(propagation = Propagation.REQUIRES_NEW, timeout = UsuariCanviCodiHelper.TIMEOUT_CANVI_S)
+	public long executarCanviCodi(Long canviId, String codiAntic, String codiNou) {
+		long registresModificats = 0L;
+
+		UsuariEntity usuariAntic = usuariCanviCodiHelper.comprovarAbansDelCanvi(canviId, codiAntic, codiNou);
 
         createOrUpdateUsuari(codiNou, usuariAntic);
 
@@ -154,15 +222,23 @@ public class UsuariCodiHelper {
 		// Actualitzam les referencis a l'usuari a taules:
 		registresModificats += updateUsuariReferencies(codiAntic, codiNou);
 
+		usuariRepository.delete(usuariAntic);
+
+		usuariCanviCodiHelper.registrarFet(canviId, registresModificats);
+
+		return registresModificats;
+	}
+
+	/**
+	 * Esborra les caches que depenen dels dos codis i les d'ACL. Es fa després del commit: dins la transacció,
+	 * una petició concurrent podria tornar a omplir-les amb les dades d'abans del canvi.
+	 */
+	private void netejarCaches(String codiAntic, String codiNou) {
 		cacheHelper.evictUsuariByCodi(codiAntic);
 		cacheHelper.evictUsuariByCodi(codiNou);
 		cacheHelper.evictEntitatsAccessiblesUsuari(codiAntic);
 		cacheHelper.evictEntitatsAccessiblesUsuari(codiNou);
 		aclCache.clearCache();
-
-		usuariRepository.delete(usuariAntic);
-
-		return registresModificats;
 	}
 
 	private UsuariEntity createOrUpdateUsuari(
@@ -228,6 +304,7 @@ public class UsuariCodiHelper {
 		registresModificats += timed("Unitats organitzatives", () -> unitatOrganitzativaRepository.updateUsuariAuditoria(codiAntic, codiNou));
 		registresModificats += timed("Llista procediments/serveis", () -> siaResourceRepository.updateUsuariAuditoria(codiAntic, codiNou));
 		registresModificats += timed("Llista excepcions log", () -> excepcioLogResourceRepository.updateUsuariAuditoria(codiAntic, codiNou));
+		registresModificats += timed("Historial canvis de codi", () -> usuariCanviCodiRepository.updateUsuariAuditoria(codiAntic, codiNou));
 		return registresModificats;
 	}
 

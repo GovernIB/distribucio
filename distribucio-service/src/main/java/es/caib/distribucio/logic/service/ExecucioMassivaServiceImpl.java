@@ -34,6 +34,7 @@ import es.caib.distribucio.logic.helper.EntityComprovarHelper;
 import es.caib.distribucio.logic.helper.ExecucioMassivaHelper;
 import es.caib.distribucio.logic.helper.MessageHelper;
 import es.caib.distribucio.logic.helper.PluginHelper;
+import es.caib.distribucio.logic.helper.UsuariCanviCodiHelper;
 import es.caib.distribucio.logic.helper.UsuariHelper;
 import es.caib.distribucio.logic.intf.dto.ExecucioMassivaAccioDto;
 import es.caib.distribucio.logic.intf.dto.ExecucioMassivaContingutDto;
@@ -188,7 +189,12 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 
 		try {
 			EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false);
-			List<ExecucioMassivaEntity> ems = execucioMassivaRepository.findMassivesAmbPendentsByEntitatPerProcessar(new Date(), entitatId);
+			// Les execucions dels usuaris amb un canvi de codi en curs s'ajornen fins que acaba (veure UsuariCanviCodiHelper)
+			Date ara = new Date();
+			List<ExecucioMassivaEntity> ems = execucioMassivaRepository.findMassivesAmbPendentsByEntitatPerProcessar(
+					ara,
+					entitatId,
+					UsuariCanviCodiHelper.getLimitCaducitat(ara));
 			String missatge = null;
 
 			if (ems != null && ems.size() > 0) {

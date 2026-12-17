@@ -4,8 +4,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.scheduling.annotation.Async;
@@ -25,8 +28,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import es.caib.distribucio.logic.intf.config.BaseConfig;
 import es.caib.distribucio.logic.intf.dto.EntitatDto;
 import es.caib.distribucio.logic.intf.model.sse.AvisosActiusEvent;
+import es.caib.distribucio.logic.intf.model.sse.UsuarisBloquejatsEvent;
 import es.caib.distribucio.logic.intf.service.EntitatService;
 import es.caib.distribucio.logic.intf.service.EventService;
+import es.caib.distribucio.logic.intf.util.Utils;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +66,8 @@ public class SseResourceController {
 
 	/** Cua JMS on la capa de negoci publica que els avisos han canviat. */
 	private static final String DESTINACIO_AVISOS = "avisos";
+	/** Cua JMS on la capa de negoci publica que uns usuaris han quedat bloquejats per un canvi de codi. */
+	private static final String DESTINACIO_USUARIS_BLOQUEJATS = "usuarisBloquejats";
 	/** Sense timeout: la connexió la tanca el client o un error d'enviament. */
 	private static final long SENSE_TIMEOUT = 0L;
 
@@ -218,6 +225,39 @@ public class SseResourceController {
 	public void handleEventAvisos(AvisosActiusEvent event) {
 		log.debug("Actualització dels avisos a les connexions obertes");
 		enviarACadaSubscripcio((usuariCodi, subscripcio) -> subscripcio.getEmitter().send(avisosEvent(subscripcio)));
+	}
+
+	/**
+	 * Uns usuaris han quedat bloquejats per un canvi de codi en curs: se'ls tanquen les connexions obertes. El
+	 * navegador detecta la desconnexió i torna a comprovar la sessió ({@code DistribucioAuthProvider}), que el
+	 * {@code UsuariCanviCodiFilter} respon amb un 403 que el du a la pàgina que explica el canvi. Les
+	 * reconnexions també les atura el filtre.
+	 */
+	@Async
+	@JmsListener(destination = DESTINACIO_USUARIS_BLOQUEJATS)
+	public void handleEventUsuarisBloquejats(UsuarisBloquejatsEvent event) {
+		Set<String> codisBloquejats = event.getUsuarisCodi().stream().
+				map(Utils::normalitzarCodiUsuari).
+				filter(Objects::nonNull).
+				collect(Collectors.toSet());
+		for (String usuariCodi: clientsUsuaris.keySet()) {
+			if (!codisBloquejats.contains(Utils.normalitzarCodiUsuari(usuariCodi))) {
+				continue;
+			}
+			List<Subscripcio> subscripcions = clientsUsuaris.remove(usuariCodi);
+			if (subscripcions == null) {
+				continue;
+			}
+			log.debug("Tancant {} connexions SSE de l'usuari {}, bloquejat per un canvi de codi", subscripcions.size(), usuariCodi);
+			for (Subscripcio subscripcio: subscripcions) {
+				try {
+					subscripcio.getEmitter().complete();
+				} catch (Exception ex) {
+					log.debug("... no s'ha pogut tancar la subscripció {} de l'usuari {}: {}",
+							subscripcio.getEmitter().hashCode(), usuariCodi, ex.getMessage());
+				}
+			}
+		}
 	}
 
 	private SseEmitter.SseEventBuilder avisosEvent(Subscripcio subscripcio) {
