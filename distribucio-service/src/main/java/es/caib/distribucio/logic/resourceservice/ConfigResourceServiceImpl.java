@@ -1,8 +1,18 @@
 package es.caib.distribucio.logic.resourceservice;
 
+import java.io.Serializable;
+import java.util.Map;
+import java.util.Objects;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.stereotype.Service;
+
 import es.caib.distribucio.logic.base.service.BaseMutableResourceService;
 import es.caib.distribucio.logic.config.SegonPlaConfig;
 import es.caib.distribucio.logic.helper.ConfigHelper;
+import es.caib.distribucio.logic.helper.LoadedPropertiesHelper;
+import es.caib.distribucio.logic.helper.PluginHelper;
 import es.caib.distribucio.logic.intf.base.exception.ActionExecutionException;
 import es.caib.distribucio.logic.intf.base.exception.AnswerRequiredException;
 import es.caib.distribucio.logic.intf.model.ConfigResource;
@@ -12,11 +22,6 @@ import es.caib.distribucio.persist.resourceentity.ConfigResourceEntity;
 import es.caib.distribucio.persist.resourcerepository.ConfigResourceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
-import javax.annotation.PostConstruct;
-import java.io.Serializable;
-import java.util.*;
 
 @Slf4j
 @Service
@@ -26,6 +31,8 @@ public class ConfigResourceServiceImpl extends BaseMutableResourceService<Config
     private final ConfigHelper configHelper;
     private final SegonPlaConfig schedulingConfig;
     private final ConfigResourceRepository configResourceRepository;
+	private final PluginHelper pluginHelper;
+	private final LoadedPropertiesHelper loadedPropertiesHelper;
 
     @PostConstruct
     public void init() {
@@ -59,6 +66,25 @@ public class ConfigResourceServiceImpl extends BaseMutableResourceService<Config
         }
     }
 
+    // Reset de plugins
+    
+    @Override
+	protected void afterCreate(ConfigResourceEntity entity, ConfigResource resource, Map<String, AnswerRequiredException.AnswerValue> answers) {
+		loadedPropertiesHelper.reloadProperties(resource.getGroup().getId());
+    	pluginHelper.resetPlugins();
+    }
+
+    @Override
+	protected void afterUpdate(ConfigResourceEntity entity, ConfigResource resource, Map<String, AnswerRequiredException.AnswerValue> answers) {
+		loadedPropertiesHelper.reloadProperties(resource.getGroup().getId());
+    	pluginHelper.resetPlugins();
+    }
+    
+    @Override
+	protected void afterDelete(ConfigResourceEntity entity, Map<String, AnswerRequiredException.AnswerValue> answers) {
+    	pluginHelper.resetPlugins();
+	}
+	
     private class AlternativeValuePerspectiveApplicator implements PerspectiveApplicator<ConfigResourceEntity, ConfigResource> {
 
         @Override
