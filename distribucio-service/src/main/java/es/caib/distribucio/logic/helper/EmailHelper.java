@@ -340,7 +340,7 @@ public class EmailHelper {
 		if (pare != null && pare instanceof BustiaEntity)
 			bustia = (BustiaEntity) pare;
 		SimpleMailMessage missatge = new SimpleMailMessage();
-		missatge.setTo(enormalitzarAdreca(mailDestinatari));
+		missatge.setTo(normalitzarAdreca(emailDestinatari));
 		missatge.setFrom(getRemitent());
 		missatge.setSubject(this.getPrefixDistribucio() + " Assignat a una anotació [" + contingut.getNom() + "]");
 		EntitatEntity entitat = contingut.getEntitat();
