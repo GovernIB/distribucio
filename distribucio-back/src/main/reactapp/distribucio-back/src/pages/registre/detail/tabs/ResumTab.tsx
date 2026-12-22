@@ -83,10 +83,11 @@ export const Resum = ({ entity }: any) => {
                     hidden={entity.procesEstat != 'REGLA_PENDENT' || !entity.regla}
                 />
                 <DetailField size={12} name={'backCodi'} inline hidden={senseCodi} />
-                <DetailField size={4} name={'numeroOrigen'} inline />
-                <DetailField size={4} name={'dataOrigen'} inline />
-                <DetailField size={4} name={'oficinaOrigenDescripcio'} inline>
-                    {entity.oficinaOrigenDescripcio} ({entity.oficinaOrigenCodi})
+                <DetailField size={6} name={'numeroOrigen'} inline />
+                <DetailField size={6} name={'dataOrigen'} inline />
+                <DetailField size={12} name={'oficinaOrigenDescripcio'} inline>
+                    {entity.oficinaOrigenCodi &&
+                        `${entity.oficinaOrigenDescripcio ?? ''} (${entity.oficinaOrigenCodi})`}
                 </DetailField>
             </DetailCard>
 

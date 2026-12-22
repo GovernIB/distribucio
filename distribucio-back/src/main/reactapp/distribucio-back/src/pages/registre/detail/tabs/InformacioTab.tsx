@@ -83,7 +83,8 @@ export const InformacioRegistre = ({ entity }: any) => {
                 </DetailField>
                 <DetailField size={6} name={'transportNumero'} inline />
                 <DetailField size={6} name={'oficinaOrigenDescripcio'} inline>
-                    {entity.oficinaOrigenDescripcio} ({entity.oficinaOrigenCodi})
+                    {entity.oficinaOrigenCodi &&
+                        `${entity.oficinaOrigenDescripcio ?? ''} (${entity.oficinaOrigenCodi})`}
                 </DetailField>
                 <DetailField size={6} name={'assumpteDescripcio'} inline>
                     ({entity.assumpteCodi})

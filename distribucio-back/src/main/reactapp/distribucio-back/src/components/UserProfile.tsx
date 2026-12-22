@@ -481,9 +481,6 @@ export const UserProfileFormDialog: React.FC<{
                     disabled
                     componentProps={endIcon('alternate_email')}
                 />
-                <Grid size={12}>
-                    <RolesField />
-                </Grid>
                 <GridFormField
                     size={{ xs: 12, sm: 6, md: 4 }}
                     name="emailAlternatiu"
@@ -491,6 +488,9 @@ export const UserProfileFormDialog: React.FC<{
                 />
                 <GridFormField size={{ xs: 12, sm: 6, md: 4 }} name="rebreEmailsBustia" />
                 <GridFormField size={{ xs: 12, sm: 6, md: 4 }} name="rebreEmailsAgrupats" />
+                <Grid size={12}>
+                    <RolesField />
+                </Grid>
                 <Grid size={12}>
                     <Divider>{t('component.UserProfile.seccioConfig')}</Divider>
                 </Grid>

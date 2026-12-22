@@ -304,7 +304,10 @@ export const DetailField = (props: any) => {
     const field = fields?.find?.((item: any) => item?.name === name);
     const value = field?.options?.[data[name]] ?? data[name];
 
-    const v = value?.description || formatDate(value) || value;
+    // Només es formaten les dates en format ISO: el motor de JavaScript també llegeix com a data textos
+    // com «Recurs 3».
+    const esData = /^\d{4}-\d{2}-\d{2}(T|$)/.test(value);
+    const v = value?.description || (esData && formatDate(value)) || value;
     // inline, l'etiqueta té una amplada fixa (no una proporció de la graella) perquè els valors quedin
     // alineats entre camps de fila sencera, de mitja fila i de targetes estretes; en tres columnes és més curta.
     const labelWidth = (size ?? 12) <= 4 ? 100 : 140;
