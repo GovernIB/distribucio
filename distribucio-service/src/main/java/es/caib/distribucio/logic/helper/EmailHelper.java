@@ -5,6 +5,7 @@ package es.caib.distribucio.logic.helper;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.regex.Pattern;
 
 import es.caib.distribucio.persist.entity.*;
 import org.slf4j.Logger;
@@ -58,6 +59,8 @@ public class EmailHelper {
 	private ContingutMovimentRepository contingutMovimentRepository;
 	@Autowired
 	private ContingutHelper contingutHelper;
+	
+	
 
 	public void createEmailsPendingToSend(
 			BustiaEntity bustia,
@@ -141,7 +144,7 @@ public class EmailHelper {
 		logger.trace("Enviament emails nou contenidor a bústies");
 		String appBaseUrl = configHelper.getConfig("es.caib.distribucio.app.base.url");
 		SimpleMailMessage missatge = new SimpleMailMessage();
-		missatge.setTo(emailDestinatari);
+		missatge.setTo(normalitzarAdreca(emailDestinatari));
 		missatge.setFrom(getRemitent());
 		missatge.setSubject(this.getPrefixDistribucio() + " Nous elements rebuts a les bústies");
 		BustiaEntity bustia = null;
@@ -194,7 +197,7 @@ public class EmailHelper {
     public void sendEmailAnotacionsErrorProcessament (UsuariDto user, Map<BustiaEntity, List<RegistreEntity>> content) {
         try {
             SimpleMailMessage missatge = new SimpleMailMessage();
-            missatge.setTo(user.getEmailAlternatiu() != null ? user.getEmailAlternatiu() : user.getEmail());
+            missatge.setTo(normalitzarAdreca(user.getEmailAlternatiu() != null ? user.getEmailAlternatiu() : user.getEmail()));
             missatge.setFrom(getRemitent());
             missatge.setSubject(this.getPrefixDistribucio() + " Anotacións amb error de processament");
 
@@ -220,7 +223,7 @@ public class EmailHelper {
 
         try {
             SimpleMailMessage missatge = new SimpleMailMessage();
-            missatge.setTo(user.getEmailAlternatiu() != null ? user.getEmailAlternatiu() : user.getEmail());
+            missatge.setTo(normalitzarAdreca(user.getEmailAlternatiu() != null ? user.getEmailAlternatiu() : user.getEmail()));
             missatge.setFrom(getRemitent());
             missatge.setSubject(this.getPrefixDistribucio() + " Fi de la tasca de descàrrega de " + em.getContinguts().size() + " anotacions");
 
@@ -238,7 +241,7 @@ public class EmailHelper {
     public void sendEmailRepresentantBackoffice(BackofficeEntity backoffice) {
         try {
             SimpleMailMessage missatge = new SimpleMailMessage();
-            missatge.setTo(backoffice.getEmailResponsable());
+            missatge.setTo(normalitzarAdreca(backoffice.getEmailResponsable()));
             missatge.setFrom(getRemitent());
             missatge.setSubject(this.getPrefixDistribucio() + " Error de comunicació a backoffice");
 
@@ -264,7 +267,7 @@ public class EmailHelper {
 		ContingutMovimentEmailEntity contingutEmail = contingutMovimentEmailRepository.getReferenceById(contingutEmailId);
 		String appBaseUrl = configHelper.getConfig("es.caib.distribucio.app.base.url");
 		SimpleMailMessage missatge = new SimpleMailMessage();
-		missatge.setTo(emailDestinatari);
+		missatge.setTo(normalitzarAdreca(emailDestinatari));
 		missatge.setFrom(getRemitent());
 		missatge.setSubject(this.getPrefixDistribucio() + " Nou element rebut a la bústia: " + (contingutEmail.getBustia() != null ? contingutEmail.getBustia().getNom() : ""));
 		BustiaEntity bustia = contingutEmail.getBustia();
@@ -306,7 +309,7 @@ public class EmailHelper {
 		if (pare != null && pare instanceof BustiaEntity)
 			bustia = (BustiaEntity) pare;
 		SimpleMailMessage missatge = new SimpleMailMessage();
-		missatge.setTo(emailDestinatari);
+		missatge.setTo(normalitzarAdreca(emailDestinatari));
 		missatge.setFrom(getRemitent());
 		missatge.setSubject(this.getPrefixDistribucio() + " Mencionat al comentari d'una anotació [" + contingut.getNom() + "]");
 		EntitatEntity entitat = contingut.getEntitat();
@@ -337,7 +340,7 @@ public class EmailHelper {
 		if (pare != null && pare instanceof BustiaEntity)
 			bustia = (BustiaEntity) pare;
 		SimpleMailMessage missatge = new SimpleMailMessage();
-		missatge.setTo(emailDestinatari);
+		missatge.setTo(enormalitzarAdreca(mailDestinatari));
 		missatge.setFrom(getRemitent());
 		missatge.setSubject(this.getPrefixDistribucio() + " Assignat a una anotació [" + contingut.getNom() + "]");
 		EntitatEntity entitat = contingut.getEntitat();
@@ -368,7 +371,7 @@ public class EmailHelper {
 			throw new EmptyMailException("L'usuari que té agafada l'anotació no disposa d'un correu electrònic assigant. Contacti amb l'administrador per alliberar l'anotació.");
 		SimpleMailMessage missatge = new SimpleMailMessage();
 		missatge.setFrom(getRemitent());
-		missatge.setTo(usuariActual.getEmail());
+		missatge.setTo(normalitzarAdreca(usuariActual.getEmail()));
 		missatge.setSubject(this.getPrefixDistribucio() + " Registre alliberat per un altre usuari: [" + registreEntity.getNom() + "]");
 		EntitatEntity entitat = registreEntity.getEntitat();
 		missatge.setText("Informació del registre:\n" +
@@ -408,7 +411,7 @@ public class EmailHelper {
 				String emailDestinatari = usuariDto.getEmail();
 				if (emailDestinatari != null) {
 				SimpleMailMessage missatge = new SimpleMailMessage();
-					missatge.setTo(emailDestinatari);
+					missatge.setTo(normalitzarAdreca(emailDestinatari));
 					missatge.setFrom(getRemitent());
 					missatge.setSubject(this.getPrefixDistribucio() + " L'anotació " + registrePerReenviar.getNom() + " ha canviat d'estat.");
 					EntitatEntity entitat = registrePerReenviar.getEntitat();
@@ -453,7 +456,7 @@ public class EmailHelper {
 							bustiaMoviment = (BustiaEntity) pare;
 							String emailDestinatari = usuariDto.getEmail();
 							if (emailDestinatari != null) {
-								missatge.setTo(emailDestinatari);
+								missatge.setTo(normalitzarAdreca(emailDestinatari));
 								missatge.setFrom(getRemitent());
 								EntitatEntity entitat = registrePerReenviar.getEntitat();
 								missatge.setText(
@@ -585,6 +588,68 @@ public class EmailHelper {
 		return usuaris;
 	}
 
+	
+	/** Separadors entre adreces quan un camp de correu en conté més d'una. */
+	private static final Pattern SEPARADOR_ADRECES = Pattern.compile("[;,]");
+	/**
+	 * Format d'una adreça: nom@domini.xxx. La part local admet els caràcters de l'RFC 5322 (com la validació de l'email
+	 * alternatiu de l'usuari); el domini ha de tenir almenys un punt i acabar amb un domini de primer nivell de 2 lletres
+	 * o més.
+	 */
+	private static final Pattern FORMAT_ADRECA = Pattern.compile(
+			"^[a-zA-Z0-9_!#$%&'*+/=?`{|}~^.-]+@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$");
+
+	/**
+	 * Normalitza els destinataris d'un correu abans d'enviar-lo: separa els camps que contenen diverses adreces (per
+	 * ";" o ","), treu els espais de cada adreça i descarta les buides, les repetides i les que no tenen el format
+	 * nom@domini.xxx. Les incorrectes s'avisen al log i s'afegeixen a adrecesIncorrectes.
+	 *
+	 * P.ex. el correu d'un usuari a LDAP "nom@domini.es, altre@gmail.com" són dues adreces: sense separar-les, JavaMail
+	 * no accepta el missatge i no s'envia a cap destinatari.
+	 *
+	 * @param adreces adreces tal com s'han obtingut (dels usuaris o introduïdes per l'usuari).
+	 * @param adrecesIncorrectes hi afegeix les adreces descartades per format incorrecte.
+	 * @return les adreces vàlides, sense repetir i en l'ordre rebut.
+	 */
+	static List<String> normalitzarAdreces(Collection<String> adreces, List<String> adrecesIncorrectes) {
+		Set<String> valides = new LinkedHashSet<>();
+		if (adreces == null) {
+			return new ArrayList<>(valides);
+		}
+		for (String camp : adreces) {
+			if (camp == null) {
+				continue;
+			}
+			for (String adreca : SEPARADOR_ADRECES.split(camp)) {
+				adreca = adreca.trim();
+				if (adreca.isEmpty()) {
+					continue;
+				}
+				if (FORMAT_ADRECA.matcher(adreca).matches()) {
+					valides.add(adreca);
+				} else {
+					logger.warn("Adreça de correu electrònic incorrecta: no s'hi envia el correu (adreça=\"{}\", camp=\"{}\")", adreca, camp);
+					adrecesIncorrectes.add(adreca);
+				}
+			}
+		}
+		return new ArrayList<>(valides);
+	}
+	
+	/** Normalitza una sola adreça i separa si el text té separadors d'adreces. */
+	static String[] normalitzarAdreca(String adreca) {
+		Set<String> adreces = new HashSet<>();
+		adreces.add(adreca);
+		List<String> adrecesIncorrectes = new ArrayList<>();
+		List<String> valides = normalitzarAdreces(adreces, adrecesIncorrectes);
+		if (valides.isEmpty() ) {
+			// Si no hi ha cap adreça correcta directament es llença excepció
+			throw new RuntimeException("No s'ha enviat el correu electrònic perquè no hi ha cap destinatari correcte. Adreces incorrectes: "
+					+ String.join(", ", adrecesIncorrectes));			
+		}
+		return valides.toArray(new String[0]);
+	}
+	
 	private static final Logger logger = LoggerFactory.getLogger(EmailHelper.class);
 
 }
